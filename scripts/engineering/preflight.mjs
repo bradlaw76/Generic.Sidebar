@@ -2,7 +2,7 @@
 =============================================================================
 COMPONENT:    Repository Engineering Preflight
 FILE:         scripts/engineering/preflight.mjs
-VERSION:      1.0.0
+VERSION:      1.0.1
 AUTHOR:       Generic.Sidebar Team
 LAST UPDATED: 2026-12-02
 ENVIRONMENT:  Node.js 22+ | Git | PowerShell 7
@@ -13,7 +13,8 @@ PREREQUISITES: npm ci --ignore-scripts; npm --prefix tests ci --ignore-scripts.
 SECURITY MODEL: Fixed local commands, inherited identity; no auth token reads.
 KNOWN LIMITATIONS: Not a wizard installation or Dynamics acceptance runner.
 TEST CASES:   Node engineering tests plus existing Core and SSO suites.
-CHANGELOG:    v1.0.0 2026-12-02 H011 reproducible acceptance entrypoint.
+CHANGELOG:    v1.0.1 2026-12-02 Bound commands and budget cold PowerShell tests.
+              v1.0.0 2026-12-02 H011 reproducible acceptance entrypoint.
 NON-NEGOTIABLES: Stop on first failure; never retry unchanged failures.
 =============================================================================
 */
@@ -77,11 +78,14 @@ const report = {
   remoteControlEnabled: false
 };
 if (action === "check") {
-  const run = (executable, args, cwd = root) => execFileSync(executable, args, { cwd, stdio: "inherit" });
+  const run = (executable, args, cwd = root) => execFileSync(executable, args, {
+    cwd, stdio: "inherit", timeout: 180_000
+  });
   run(process.execPath, ["--test", "tests/engineering/enterprise-contract.test.mjs"]);
   report.validation.engineering = "passed";
   run(process.execPath, ["scripts/validate-runtime.mjs"]);
-  run(process.execPath, ["node_modules/vitest/vitest.mjs", "run"]);
+  // Package integration cases start cold PowerShell processes on hosted runners.
+  run(process.execPath, ["node_modules/vitest/vitest.mjs", "run", "--testTimeout", "15000"]);
   report.validation.core = "passed";
   run(process.execPath, [resolve(root, "tests/node_modules/eslint/bin/eslint.js"), "."], resolve(root, "tests"));
   run(process.execPath, [resolve(root, "tests/node_modules/vitest/vitest.mjs"), "run"], resolve(root, "tests"));

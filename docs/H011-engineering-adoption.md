@@ -180,6 +180,11 @@ an automatic append to an unreviewed consumer lessons database.
   the empty assess contract; it was not retried unchanged or bypassed.
 - Full local preflight and focused follow-up output retained in session evidence;
   hosted CI results and immutable implementation SHA belong to the PR receipt.
+- First Ubuntu Node24 run exposed a cold-PowerShell package integration case
+  taking 5.67s against Vitest's default 5s timeout (43/44 Core cases passed).
+  The H011 runner now supplies a fixed 15s Core integration budget and a 180s
+  limit per command; no assertions, runtime behavior, owner test files or
+  functional performance thresholds changed. No unchanged workflow rerun.
 
 ## Existing workstreams, recovery and remaining gates
 
