@@ -10,7 +10,9 @@
 This continuation consumes H011 PR #32 at exact commit
 `5fd174f05e536953a5503ad53441a081c170b092`, rather than allocating another
 H-number or recreating a framework. Branch `fix/h004-h007-runtime-recovery`
-is isolated and stacked on `engineering/h011-framework-adoption`. Existing
+is isolated and published as [draft #33](https://github.com/bradlaw76/Generic.Sidebar/pull/33),
+stacked on `engineering/h011-framework-adoption`. Runtime checkpoint: `d1a1444`.
+Existing
 #23/#24/#25/#26/#31/#32 remain with their current executors; this candidate
 does not merge, rewrite or replace their branches. Original dirty SSO work,
 architecture presentation WIP and existing worktrees remain untouched.
@@ -79,7 +81,8 @@ isolated external state directory; catalog 1.1.4 returned object digest
 `8f9f5d5d71b75fc9249101672cbe4b7833b7e2e9d56a32cd2bd238c89ed70ab2`.
 L006/L007/L008/L009/L015/L031 informed preservation, bounded checks, exact
 checkpoints, owner fences, remote readback and dependent acceptance. QueueNext
-was not invoked; Automation issue #33 remains upstream-owned and nonblocking.
+was not invoked; bradlaw76/Power-Platform-vs-code-starter-automation-pipeline#33
+remains upstream-owned and nonblocking.
 Existing Spec Kit spec/plan and selected pinned TDD/diagnosis guidance were reused.
 
 | Artifact | SHA-256 | Meaning |

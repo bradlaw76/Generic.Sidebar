@@ -44,7 +44,8 @@ H001-H010 objectives and numbering are preserved.
 ## Existing H004/H007/H008/H009 continuation - 2026-12-02
 
 - Existing Copilot SDK VS Code runner continues on isolated
-  `fix/h004-h007-runtime-recovery`, exact H011-R2 base `5fd174f`.
+  `fix/h004-h007-runtime-recovery`, exact H011-R2 base `5fd174f`, draft #33;
+  runtime checkpoint `d1a1444`.
   This is runtime recovery under existing allocations, not H012 or a new lease.
 - Optional setup/bootstrap/canvas/validator/picker corrections, the existing
   optional seeder and executable tests are implemented. Core opener/renderer,
@@ -56,7 +57,8 @@ H001-H010 objectives and numbering are preserved.
   H009 remains **Blocked for native acceptance** pending the precise read-only
   authorization request in [recovery evidence](../CORE_RUNTIME_RECONCILIATION.md).
 - H112 overlapping Core lifecycle/navigation work stays with its executor.
-  Automation Pipeline issue #33 remains upstream-owned and did not block this
+  bradlaw76/Power-Platform-vs-code-starter-automation-pipeline#33 remains
+  upstream-owned and did not block this
   implementation. Verified public advisories were patched in the existing test/
   ZIP tooling; full transitive audit remains incomplete, not clean.
 - Baseline bundle verified; remote `backup/20261202-h004-runtime-baseline`

@@ -7,6 +7,9 @@
 - **Branch/base:** `fix/h004-h007-runtime-recovery`, isolated on exact H011
   PR #32 commit `5fd174f05e536953a5503ad53441a081c170b092`; stacked review
   targets `engineering/h011-framework-adoption`, not an owner-branch rewrite.
+- **Published draft:** [#33](https://github.com/bradlaw76/Generic.Sidebar/pull/33);
+  runtime implementation checkpoint
+  `d1a1444c95a2ccb155b25f91e311f2c1eeecf697`.
 - **Runtime:** exact canonical redirect; MSAL 2.x initialization; bounded
   Dataverse/library/auth/exchange/readiness operations; verified account mapping;
   no bearer conversation activities or hidden OAuth prompts; correlated canvas
@@ -30,11 +33,16 @@
   remote baseline `backup/20261202-h004-runtime-baseline`; original dirty SSO
   workspace/presentation WIP and owner worktrees remain untouched. No Core
   opener/renderer, solution source or Core ZIP changes.
+- **Publication backup:** `backup/20261202-h004-runtime-recovery` tracks the
+  reviewed documentation/publication checkpoint; exact remote head/CI receipt
+  is recorded on draft #33 after readback. This is Git recovery, not an
+  environment recovery point.
 - **Coordination:** #31 acknowledgement
   [7355371193](https://github.com/bradlaw76/Generic.Sidebar/pull/31#issuecomment-7355371193);
   Automation owner continuation
   [7355371855](https://github.com/bradlaw76/Power-Platform-vs-code-starter-automation-pipeline/issues/33#issuecomment-7355371855).
-  Issue #33 remains upstream-owned/nonblocking. H112 shared surfaces remain
+  bradlaw76/Power-Platform-vs-code-starter-automation-pipeline#33 remains
+  upstream-owned/nonblocking. H112 shared surfaces remain
   separate; its observed local candidate `8193902` is not integrated.
 - **Next authorization:** the single bounded read-only target/environment and
   recovery verification request is in
