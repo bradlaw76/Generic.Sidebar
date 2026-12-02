@@ -104,7 +104,33 @@ describe("pane and SSO characterization", () => {
       getFormContext: () => ({ data: { entity: { getEntityName: () => "incident" } } }),
     });
     expect(existingPane.navigate).toHaveBeenCalledOnce();
-    expect(existingPane.bringToFront).toHaveBeenCalledTimes(2);
+    expect(existingPane.select).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps new pane content mounted using the supported side pane option", async () => {
+    const result = await load();
+    await result.window.Generic_OpenSidebar();
+    expect(result.xrm.App.sidePanes.createPane).toHaveBeenCalledWith(
+      expect.objectContaining({ alwaysRender: true }),
+    );
+    expect(result.pane.select).toHaveBeenCalledOnce();
+  });
+
+  it("recovers a pre-fix unmounted pane once, then preserves its frames on repeated opens", async () => {
+    const pane = createPaneMock();
+    pane.alwaysRender = false;
+    const result = await load({ existingPane: pane });
+    result.window.__sidebarLoadedConfigId = SYNTHETIC_CONFIG_ID;
+    result.window.__sidebarLoadedRoute = "legacy-canvas";
+    await result.window.Generic_OpenSidebar();
+    expect(pane.alwaysRender).toBe(true);
+    expect(pane.hidden).toBe(false);
+    expect(pane.navigate).toHaveBeenCalledOnce();
+    await result.window.Generic_OpenSidebar();
+    expect(pane.navigate).toHaveBeenCalledOnce();
+    expect(pane.select).toHaveBeenCalledTimes(2);
+    expect(pane.bringToFront).not.toHaveBeenCalled();
+    expect(pane.setVisible).not.toHaveBeenCalled();
   });
 
   it("does not downgrade SSO after a configuration read denial", async () => {
@@ -123,6 +149,81 @@ describe("pane and SSO characterization", () => {
       expect.objectContaining({ text: expect.stringContaining("Synthetic read denied") }),
     );
     expect(result.retrieveMultipleRecords.mock.calls.filter(([table]) => table === "sidebar_genericsidebar")).toHaveLength(1);
+  });
+
+  it("ignores an older record open whose configuration completes after the latest open", async () => {
+    const result = await load({ existingPane: createPaneMock() });
+    const original = result.retrieveMultipleRecords.getMockImplementation();
+    let finishOld;
+    result.retrieveMultipleRecords.mockImplementationOnce(original).mockImplementationOnce(
+      () => new Promise((resolve) => { finishOld = resolve; }),
+    );
+    const oldOpen = result.window.Generic_OpenSidebar();
+    await vi.waitFor(() => expect(finishOld).toBeTypeOf("function"));
+    const latestId = "77777777-7777-4777-8777-777777777777";
+    result.configRecord.sidebar_genericsidebarid = latestId;
+    await result.window.Generic_OpenSidebar();
+    finishOld({ entities: [config(false)] });
+    await oldOpen;
+    expect(result.xrm.App.sidePanes.getPane).toHaveBeenCalledOnce();
+    expect(result.window.__sidebarLoadedConfigId).toBe(latestId);
+  });
+
+  it("reports a stalled Core configuration read and retries without creating a fallback pane", async () => {
+    const result = await load({
+      allowedConsoleErrors: [/Generic_OpenSidebar error.*Dataverse Core read timeout/],
+    });
+    const retrieve = result.retrieveMultipleRecords.getMockImplementation();
+    result.retrieveMultipleRecords.mockImplementation(table => table === "sidebar_genericsidebar"
+      ? new Promise(() => {}) : Promise.resolve({ entities: [] }));
+    vi.useFakeTimers();
+    const opening = result.window.Generic_OpenSidebar();
+    await vi.advanceTimersByTimeAsync(10001);
+    expect(result.xrm.Navigation.openAlertDialog).toHaveBeenCalledWith(
+      expect.objectContaining({ text: expect.stringContaining("timeout") }),
+    );
+    await opening;
+    expect(result.xrm.App.sidePanes.createPane).not.toHaveBeenCalled();
+    result.retrieveMultipleRecords.mockImplementation(retrieve);
+    await result.window.Generic_OpenSidebar();
+    expect(result.pane.navigate).toHaveBeenCalledOnce();
+  });
+
+  it("shares pending pane creation during rapid record switches without duplicate panes", async () => {
+    const result = await load();
+    let finishCreate;
+    result.xrm.App.sidePanes.createPane.mockImplementation(
+      () => new Promise((resolve) => { finishCreate = resolve; }),
+    );
+    const first = result.window.Generic_OpenSidebar();
+    await vi.waitFor(() => expect(finishCreate).toBeTypeOf("function"));
+    const second = result.window.Generic_OpenSidebar();
+    await vi.waitFor(() => expect(result.xrm.App.sidePanes.getPane).toHaveBeenCalledTimes(2));
+    expect(result.xrm.App.sidePanes.createPane).toHaveBeenCalledOnce();
+    finishCreate(result.pane);
+    await Promise.all([first, second]);
+    expect(result.xrm.App.sidePanes.createPane).toHaveBeenCalledOnce();
+    expect(result.pane.navigate).toHaveBeenCalledOnce();
+  });
+
+  it("does not navigate or show an SSO error when superseded authentication completes", async () => {
+    const token = Promise.withResolvers();
+    const msal = createMsal();
+    msal.instance.acquireTokenSilent.mockReturnValue(token.promise);
+    const pane = createPaneMock();
+    const result = await load({ ssoEnabled: true, msal, existingPane: pane });
+    const older = result.window.Generic_OpenSidebar();
+    await vi.waitFor(() => expect(msal.instance.acquireTokenSilent).toHaveBeenCalledOnce());
+    result.configRecord.sidebar_sso_enabled = false;
+    await result.window.Generic_OpenSidebar();
+    token.resolve({
+      accessToken: "synthetic-old-token", account: SYNTHETIC_MSAL_ACCOUNT,
+      expiresOn: new Date("2030-01-01T00:00:00Z"),
+    });
+    await older;
+    expect(pane.navigate).toHaveBeenCalledOnce();
+    expect(pane.navigate).toHaveBeenLastCalledWith(expect.objectContaining({ webresourceName: "sidebar_sidebar.html" }));
+    expect(result.window.__sidebarLoadedRoute).toBe("legacy-canvas");
   });
 
   it("navigates again when the same configuration changes from legacy to SSO", async () => {
@@ -187,6 +288,25 @@ describe("pane and SSO characterization", () => {
     });
     await result.window.Generic_OpenSidebar();
     expectSecureSsoFailure(result);
+  });
+
+  it("bounds a stalled Core SSO dependency load and retries without refreshing", async () => {
+    const result = await load({
+      ssoEnabled: true,
+      allowedConsoleErrors: [/Secure navigation failed.*dependency load timeout/],
+    });
+    const append = result.window.document.head.appendChild;
+    result.window.document.head.appendChild = node => node;
+    vi.useFakeTimers();
+    const opening = result.window.Generic_OpenSidebar();
+    await vi.advanceTimersByTimeAsync(10001);
+    expectSecureSsoFailure(result);
+    await opening;
+    result.window.document.head.appendChild = append;
+    await result.window.Generic_OpenSidebar();
+    expect(result.pane.navigate).toHaveBeenLastCalledWith(expect.objectContaining({
+      webresourceName: "sidebar_sso_canvas",
+    }));
   });
 
   it.each([

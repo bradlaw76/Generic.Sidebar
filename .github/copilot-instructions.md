@@ -58,3 +58,18 @@ user before loading.
 |----------|---------|--------|
 | Code Standards (comment headers) | **YES** | Apply automatically |
 | UI References (platform layouts) | **ASK** | Confirm with user |
+
+## Learnings
+
+- Shared side panes must use supported `alwaysRender`, `hidden` and `select()`
+  APIs, not `bringToFront()`/`setVisible()` shims. Same-config tracking cannot
+  recover an already-unmounted resource: invalidate tracking once when upgrading
+  a pre-retention pane, then preserve its frames on repeated opens.
+- Test async navigation at the completion boundary as well as initiation:
+  superseded reads/auth must not navigate, replace newer frames or display
+  stale errors. Keep recovery UI inside the panel content so it cannot cover
+  tab selection, and retain the shell for a visible no-refresh Retry.
+- A registry E404 establishes distribution unavailability, not global absence.
+  Check authoritative upstream releases and the parent's supported semver range
+  before escalating; never replace the approved registry or force another major
+  merely to remove an advisory match.

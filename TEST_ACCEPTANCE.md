@@ -1,9 +1,44 @@
 # Generic.Sidebar — Test Acceptance Criteria
 
 **Status:** DRAFT
-**Version:** 1.4.0
+**Version:** 1.5.0
 
-## H004/H007/H008/H009 recovery evidence - 2026-12-02
+## Consolidated H112 integration evidence - 2026-12-02
+
+The same draft #33 continues `66b7fbc` and H011 #32, selectively consuming
+H112 `8193902` without changing that owner branch or SSA. Full adopted
+preflight passes **196 cases**: 28 engineering, 44 Core/package and 124
+SSO/renderer/picker. All 182 prior cases are retained, with 14 new cases for
+supported retained-pane selection/one-time repair, overlapping record opens,
+single-flight pane creation, superseded authentication, Core read/script-load
+timeout and retry, renderer no-refresh Retry, stale read rejection, popout/tab
+boundaries, exit cleanup, browser-cache restoration and native-event preservation.
+No new axe violation is accepted: the action row is inside the sidebar landmark.
+
+Local Chromium fixture clicks/hit tests at 360/500/550px verified wrapping
+four-panel tabs, separated actions, tab switching during mocked popout, retained
+iframe identity, static links/buttons and simulated outer-host menu/link access.
+This is **not installed Dynamics, downstream H111 UAT or authenticated SSO**.
+Exact-head Windows/Ubuntu hosted validation is recorded on #33.
+
+The rebuilt, unreleased Core 1.0.0.12 archive is
+`C1A5E0EC64A5CF36D664B7DECBE31428A2D4EC6897CD6B6B5DDB9B37EA8CFA79`;
+all four source/solution/package resource mappings pass. Optional delivery
+archive `AD6A4A113C8BBA5B913FE2ED10C3A53A69084BCCBA4C379F4EC4A706EA77A845`
+is unchanged, still not an importable solution. Ten-resource readback was rerun
+on explicitly synthetic integration bytes; native/layers/permissions NOT RUN.
+
+The fresh 251-version advisory review still has one active critical cross-spawn
+finding and one withdrawn picomatch record. Upstream patched 7.1.2 and compatible
+parent releases are verified, but the configured registry cannot supply them.
+No registry bypass or waiver. H112 owner acknowledgement/adoption and the bounded
+[sandbox read-only authorization request](docs/CORE_RUNTIME_RECONCILIATION.md#consolidated-next-stage-authorization-request-not-executed)
+remain gates. No native operation, merge, deployment or release occurred.
+
+## Historical optional-runtime recovery evidence at 66b7fbc - 2026-12-02
+
+The unchanged-Core/H112-not-integrated statements in this subsection describe
+that earlier checkpoint, not the current combined candidate above.
 
 **Source/package success only; installed Dynamics and authenticated SSO NOT RUN.**
 The adopted H011 full preflight passes **182 cases** (28 engineering, 44 Core/

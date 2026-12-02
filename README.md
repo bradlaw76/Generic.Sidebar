@@ -10,19 +10,23 @@ Generic Sidebar is a configuration-driven side pane for Dynamics 365 and other m
 
 ## H004 integration candidate (not a release)
 
-**2026-12-02 runtime correction (system 2.3.1, not a Core release):**
+**2026-12-02 consolidated runtime integration (system 2.4.0, not a release):**
 the continuation consumes verified H011 R2 `5fd174f` under H004/H007/H008/H009.
 Optional SSO now validates the exact extensionless redirect and the current
 Dynamics user's tenant-qualified Entra account, bounds library/auth/exchange
 waits, and keeps the Entra bearer out of conversation activities. The picker
 validates canonical canvas availability and correlated readiness, rejects stale
 selections, uses row GUIDs for routing and scopes history by configuration/user.
-Static/no-auth embedding and the four-resource Core ZIP remain unchanged.
-See [the runtime recovery evidence and remaining gates](docs/CORE_RUNTIME_RECONCILIATION.md#h004h007h008h009-runtime-recovery---2026-12-02).
+Static/no-auth embedding remains independent. H112's shared pane retention and
+supported selection are selectively integrated, with wrapping tabs separated
+from popout controls. Superseded opens/reads/auth cannot replace newer context;
+Core reads/dependency waits are bounded and renderer errors expose Retry.
+The Core ZIP is rebuilt; the optional archive is unchanged from `66b7fbc`.
+See [integration, PR dispositions and remaining gates](docs/CORE_RUNTIME_RECONCILIATION.md#consolidated-integration-and-pr-disposition---2026-12-02).
 
 This branch reconciles Core alignment (#18), the H003 manifest (#22), H008
 regressions (#23), and the narrow H007 fix (#24) on `main`. The local unmanaged
-candidate is `GenericSidebar_1_0_0_12.zip`, with HTML 2.16.0 and JavaScript 2.7.0.
+candidate is `GenericSidebar_1_0_0_12.zip`, with HTML 2.17.0 and JavaScript 2.8.0.
 It is **not published, imported, or live-SSO certified**. The historical
 1.0.0.5/1.0.0.7 ZIPs and published 1.0.0.11 asset are separate artifacts;
 the H003 manifest remains historical evidence for #18, not this new candidate.

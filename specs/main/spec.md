@@ -135,11 +135,15 @@ Visitors can view the landing page with release statistics, a downloads page wit
 - **FR-040**: Explicit parent-read failures MUST NOT select another parent. Agent dispatch MUST use unique row GUIDs; history MUST be configuration/user scoped and noncritical when storage is corrupt or unavailable.
 - **FR-041**: The delegated Entra bearer MUST remain confined to the approved exchange header, never activities or navigation URLs. OAuth cards and legitimate sign-in messages MUST remain visible. Third-party SSO scripts MUST use versioned URLs and verified integrity.
 - **FR-042**: Optional agent seeding MUST require an explicit parent, reviewed rows and supplied authorized headers; it MUST NOT acquire another credential, choose a parent, invent demo rows or default agents to active. All target ambiguity MUST be checked before writes; WhatIf remains a read-requiring plan, not offline authorization.
+- **FR-043**: Shared panes MUST use supported retained rendering and selection. A pre-retention pane MUST recover once; repeated same-config record opens MUST preserve frames. Overlapping opens MUST share pending pane creation and reject superseded configuration/auth continuations.
+- **FR-044**: Tabs and panel actions MUST occupy separate flow rows, with recovery overlays confined to panel content. Native host hyperlinks/buttons/menus MUST NOT be intercepted by shared sidebar event handlers or layout.
+- **FR-045**: Each Core Dataverse read and optional dependency load MUST settle within 10s. Failed renderer reads MUST retain a visible Retry without application refresh; older context reads and disposed resources MUST NOT replace/recreate newer frames. Exit MUST clean up owned popups, polling and hotkeys; browser-cache restoration MUST reinitialize.
 
 Verification seams: existing real-source picker/SSO/validator tests plus the
 engineering preflight and offline seeder REST boundary. H009 installed/effective
-layer, real Entra/Copilot and H112 shared Core lifecycle acceptance remain
-separately gated; these requirements do not certify them.
+layer, real Entra/Copilot and H112 native lifecycle acceptance remain separately
+gated. FR-043 through FR-045 use the existing pane/renderer source boundaries;
+local DOM/Chromium fixtures do not certify the installed Dynamics surface.
 
 - **FR-027**: Performance targets — Pane open: p50 ≤ 2s, p95 ≤ 4s; Site interactions: p50 ≤ 1s, p95 ≤ 2s.
 - **FR-028**: Automated testing scope [NEEDS CLARIFICATION: include unit/integration tests or rely on manual acceptance only?].

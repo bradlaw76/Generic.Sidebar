@@ -1,6 +1,51 @@
 # Generic.Sidebar ChatGPT Handoff
 
-## H004/H007/H008/H009 runtime recovery - 2026-12-02
+## Consolidated H004/H007/H008/H009 integration - 2026-12-02
+
+- **One candidate:** existing branch/draft #33, stacked on H011 #32; starts
+  from verified `66b7fbce5051ebab155ccbe49f472c0726582548`. No new allocation,
+  product implementation, source PR or owner-branch rewrite.
+- **H112 integration:** selectively consumed clean `8193902` retention/select/
+  one-time repair and separate action/tab flow. Additional real-source red/green
+  cases fixed stale open/read/auth completion, duplicate creation, unbounded
+  Core reads/dependency loads, destroyed error shell, popup overlay and cleanup.
+  Supported same-config pane retention preserves contextual/static/no-auth
+  content; SSA/H111 source and environment are untouched.
+- **Validation:** full H011 preflight **196 passing cases** (28+44+124),
+  including all original 182. Chromium fixture clicks/hit tests at 360/500/550
+  widths pass; no Dynamics/native-auth claim. Exact published head and hosted
+  runs belong on #33; no mock result is installed acceptance.
+- **Packages:** rebuilt unreleased Core 1.0.0.12 with HTML 2.17.0/JS 2.8.0,
+  SHA256 `C1A5E0EC64A5CF36D664B7DECBE31428A2D4EC6897CD6B6B5DDB9B37EA8CFA79`.
+  Optional archive remains `AD6A4A113C8BBA5B913FE2ED10C3A53A69084BCCBA4C379F4EC4A706EA77A845`.
+  All four Core mappings and ten-resource synthetic-only readback pass.
+- **Preservation:** pre-integration complete-history bundle SHA256
+  `EF4BE82B925BE81B834DC75536E7EC758FAE286BBD0E0A07CC6403D369132076`;
+  remote `backup/20261202-h004-integration-baseline` read back at exact `66b7fbc`.
+  Earlier bundles/refs, dirty original workspace and owner worktrees preserved.
+- **Security:** fresh complete 251-version public scan remains one active
+  critical cross-spawn and one withdrawn picomatch. Upstream cross-spawn 7.1.2
+  and ESLint 10.16.0 releases exist; configured feed E404s both. Current parent
+  already supports patched 7.x, so request vetted distribution through that
+  feed, then refresh/restore/test/re-audit. No override, downgrade or bypass.
+- **Ownership:** proposed integrate #25 -> #32 -> #33; supersede duplicate
+  #23/#24/#31 source histories; retain #26 native owner. No PR actually merged,
+  closed or retargeted. H112 direct session contact errored, not acknowledged;
+  downstream adoption remains owner-dependent. See the full
+  [PR disposition and evidence](CORE_RUNTIME_RECONCILIATION.md).
+- **H009:** prepared one read-only inventory request for Brad - Generic Sidebar
+  Sandbox, ID `be1878e4-0b53-e7ab-89df-87688979ac97`. HTTPS URL, app/config/agent
+  GUIDs, installed versions/hashes, effective layers/permissions and fresh native
+  recovery point remain unknown. No tenant operations authorized/executed.
+- **Lessons:** existing repository instructions record supported pane APIs,
+  completion-boundary tests/recoverable shells and registry-versus-upstream
+  distinction. Upstream Automation issue #33 remains with its existing owner;
+  no QueueNext, scheduler/service or framework replacement.
+
+## Historical optional-runtime recovery at 66b7fbc - 2026-12-02
+
+The unchanged-Core and separate-H112 statements below apply to this historical
+checkpoint only; current integration is described above.
 
 - **Existing allocation/runner:** H004/H007/H008/H009; current Copilot SDK VS
   Code continuation, no new H-number, identity, live lease or competing writer.

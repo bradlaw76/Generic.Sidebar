@@ -1,6 +1,6 @@
 # Generic Sidebar SSO — Security Guide
 
-**Version:** 2.1.0
+**Version:** 2.2.0
 **Last Updated:** 2026-12-02
 **Audience:** Security Officers, Platform Administrators, Developers
 
@@ -244,8 +244,20 @@ paginated batches. Remaining reviewed matches:
 1. **CRITICAL, unresolved:** [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m),
    `cross-spawn` 7.0.6 under ESLint. Advisory requires 7.1.0; configured npm
    reports latest 7.0.6 and returns E404 for 7.1.0. The official npm registry
-   verification route also fails transport/TLS, so global publication status
-   is **unknown**, not asserted absent. Do not force a 6.x downgrade outside
+   verification route also fails transport/TLS. Subsequent authoritative
+   [cross-spawn 7.1.2 release](https://github.com/moxystudio/node-cross-spawn/releases/tag/v7.1.2)
+   and [ESLint 10.16.0 release](https://github.com/eslint/eslint/releases/tag/v10.16.0)
+   reads establish upstream source releases. ESLint 10.16.0 still declares
+   `cross-spawn: ^7.0.6`; the existing 10.15.0 parent already supports patched
+   7.1.2 within that range. However, the configured registry returns E404 for
+   **both 7.1.2 and ESLint 10.16.0**, so no approved installable artifact and
+   integrity has been verified. This supersedes the earlier completely unknown
+   upstream release status, not the distribution gate. Ask the registry owner
+   to make a vetted patched 7.x artifact available through the existing feed,
+   then refresh the lock, clean-install, rerun Windows/Ubuntu tests and repeat
+   the complete advisory inventory. Do not use the unrelated 8.x major,
+   change feeds, disable TLS or install directly from Git as a bypass.
+   Do not force a 6.x downgrade outside
    ESLint's supported range, vendor an unverified patch or suppress the finding.
    The inspected ESLint call sites are config inspection/environment reporting;
    the fixed repository `eslint .` command uses neither. This limits current
@@ -258,6 +270,13 @@ paginated batches. Remaining reviewed matches:
 No other reviewed matches were returned for that complete locked inventory.
 This does not enumerate CDN-bundled dependencies, unpublished/unreviewed issues,
 malware or tenant policy. The native/SSO and full-security-clearance gates remain.
+
+The consolidated H112 integration repeated all **251** locked versions in four
+fresh paginated batches with the same one active critical/one withdrawn result.
+Neither lockfile changed: no supported approved distribution was available.
+This is a development-tool dependency in ESLint's optional inspection/reporting
+paths, absent from the Core/optional web-resource packages. Runtime exposure is
+not inferred from a development advisory; neither is the release gate waived.
 
 ### Refresh Token (Entra, Silent SSO)
 

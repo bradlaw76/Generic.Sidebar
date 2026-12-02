@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { SYNTHETIC_CONFIG_ID, createSidebarConfig } from "../fixtures/sidebar-configs.js";
 import { loadSidebarHtml } from "../helpers/load-web-resource.js";
 import { createPopupMock } from "../setup/browser-mocks.js";
@@ -7,7 +7,10 @@ import { createXrmMock } from "../setup/xrm-mock.js";
 describe("sidebar rendering characterization", () => {
   let resource;
 
-  afterEach(() => resource?.close());
+  afterEach(() => {
+    resource?.close();
+    vi.useRealTimers();
+  });
 
   async function render(config, options = {}) {
     const { xrm, retrieveRecord } = createXrmMock({
@@ -52,6 +55,95 @@ describe("sidebar rendering characterization", () => {
     });
     expect(result.document.querySelector("#host .error strong")).toBeNull();
     expect(result.document.querySelector("#host .error").textContent).toContain("<strong>Synthetic failure</strong>");
+  });
+
+  it("recovers from a failed configuration read without refreshing the application", async () => {
+    const config = createSidebarConfig();
+    const retrieveRecord = vi.fn().mockRejectedValueOnce(new Error("Synthetic temporary read failure"))
+      .mockResolvedValue(config);
+    const result = await render(config, { retrieveRecord });
+    expect(result.document.querySelector("#host .error").textContent).toContain("temporary read failure");
+    result.document.querySelector("#host .error button").click();
+    await vi.waitFor(() => expect(result.document.querySelector("#panelContainer iframe")).not.toBeNull());
+    expect(result.document.querySelector("#host .error")).toBeNull();
+    expect(result.document.querySelector("#panelContainer iframe").src).toBe("https://example.test/app");
+  });
+
+  it("bounds a stalled Core read and allows a later read to recover in the same page", async () => {
+    const config = createSidebarConfig();
+    const { xrm } = createXrmMock({
+      retrieveRecord: vi.fn().mockImplementationOnce(() => new Promise(() => {})).mockResolvedValue(config),
+    });
+    resource = await loadSidebarHtml({ xrm, query: `?configId=${SYNTHETIC_CONFIG_ID}` });
+    vi.useFakeTimers();
+    const loading = resource.render();
+    await vi.advanceTimersByTimeAsync(10001);
+    expect(resource.document.querySelector("#host .error")?.textContent).toMatch(/timeout/i);
+    await loading;
+    await resource.render();
+    expect(resource.document.querySelector("#panelContainer iframe").src).toBe("https://example.test/app");
+  });
+
+  it("does not replace the latest configuration with an older delayed read", async () => {
+    const pending = Promise.withResolvers();
+    const config = createSidebarConfig();
+    const { xrm, retrieveRecord } = createXrmMock({
+      retrieveRecord: vi.fn().mockReturnValueOnce(pending.promise).mockResolvedValue(config),
+    });
+    resource = await loadSidebarHtml({ xrm, query: `?configId=${SYNTHETIC_CONFIG_ID}` });
+    const older = resource.render();
+    await vi.waitFor(() => expect(retrieveRecord).toHaveBeenCalledOnce());
+    const latestId = "77777777-7777-4777-8777-777777777777";
+    resource.window.history.replaceState(null, "", `?configId=${latestId}`);
+    await resource.render();
+    const frame = resource.document.querySelector("#panelContainer iframe");
+    pending.resolve(createSidebarConfig({ sidebar_embedcode: "https://older.example.test/app" }));
+    await older;
+    expect(resource.document.querySelector("#panelContainer iframe")).toBe(frame);
+    expect(frame.dataset.configId).toBe(latestId);
+  });
+
+  it("disposes popup, frames and polling on page exit and ignores an in-flight read", async () => {
+    const config = createSidebarConfig();
+    const pending = Promise.withResolvers();
+    const retrieveRecord = vi.fn().mockResolvedValueOnce(config).mockReturnValueOnce(pending.promise);
+    const popup = createPopupMock();
+    const result = await render(config, { retrieveRecord, popup });
+    result.window.popOutPanel();
+    const clearInterval = vi.spyOn(result.window, "clearInterval");
+    result.window.history.replaceState(null, "", "?configId=77777777-7777-4777-8777-777777777777");
+    const loading = result.render();
+    await vi.waitFor(() => expect(retrieveRecord).toHaveBeenCalledTimes(2));
+    result.window.dispatchEvent(new result.window.Event("pagehide"));
+    expect(popup.close).toHaveBeenCalledOnce();
+    expect(clearInterval).toHaveBeenCalledOnce();
+    expect(result.document.querySelectorAll("#panelContainer iframe")).toHaveLength(0);
+    pending.resolve(config);
+    await loading;
+    expect(result.document.querySelectorAll("#panelContainer iframe")).toHaveLength(0);
+  });
+
+  it("reinitializes disposed frames when restored from the browser back-forward cache", async () => {
+    const config = createSidebarConfig();
+    const result = await render(config);
+    const oldFrame = result.document.querySelector("#panelContainer iframe");
+    result.window.dispatchEvent(new result.window.PageTransitionEvent("pagehide", { persisted: true }));
+    result.window.dispatchEvent(new result.window.PageTransitionEvent("pageshow", { persisted: true }));
+    await vi.waitFor(() => expect(result.document.querySelector("#panelContainer iframe")).not.toBeNull());
+    expect(result.document.querySelector("#panelContainer iframe")).not.toBe(oldFrame);
+    expect(result.retrieveRecord).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not intercept native hyperlink or button activation outside panel actions", async () => {
+    const result = await render(createSidebarConfig({
+      sidebar_instructions: '<a href="#native-menu">Native link</a><button type="button">Native action</button>',
+    }));
+    for (const element of result.document.querySelectorAll("#instBody a, #instBody button")) {
+      const event = new result.window.MouseEvent("click", { bubbles: true, cancelable: true });
+      expect(element.dispatchEvent(event)).toBe(true);
+      expect(event.defaultPrevented).toBe(false);
+    }
+    expect(result.browser.open).not.toHaveBeenCalled();
   });
 
   it("shows no-panels state for an empty configuration", async () => {
@@ -188,6 +280,30 @@ describe("sidebar rendering characterization", () => {
     result.window.restoreEmbeddedContent();
     expect(result.document.querySelector("iframe")).toBe(iframe);
     expect(popup.close).toHaveBeenCalled();
+  });
+
+  it("keeps panel actions in their own flow row and popout recovery below the selectable tabs", async () => {
+    const popup = createPopupMock();
+    const result = await render(createSidebarConfig({
+      sidebar_title2: "Secondary",
+      sidebar_embedcode2: "https://secondary.example.test/app",
+    }), { popup });
+    const tabs = result.document.querySelectorAll(".tab");
+    const action = result.document.querySelector("#popoutBtn");
+    expect(action.closest('[role="group"]')?.getAttribute("aria-label")).toBe("Panel actions");
+    expect(result.window.getComputedStyle(action).position).not.toBe("absolute");
+    expect(result.window.getComputedStyle(result.document.querySelector("#tabRow")).flexWrap).toBe("wrap");
+    expect(result.document.querySelector("#popoutPlaceholder").parentElement.id).toBe("panelContainer");
+    tabs[1].click();
+    expect(result.browser.open).not.toHaveBeenCalled();
+    result.window.popOutPanel();
+    expect(result.browser.open).toHaveBeenCalledWith(
+      "https://secondary.example.test/app", "SidebarPopout", expect.any(String),
+    );
+    tabs[0].click();
+    expect(popup.close).toHaveBeenCalledOnce();
+    expect(result.document.querySelector("#popoutPlaceholder").classList.contains("active")).toBe(false);
+    expect(tabs[0].classList.contains("active")).toBe(true);
   });
 
   it("leaves embedded content visible when the popup is blocked", async () => {

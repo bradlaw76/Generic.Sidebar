@@ -1,11 +1,84 @@
 # Generic Sidebar Core Runtime Reconciliation
 
-**Status:** H004/H007 runtime recovery candidate; H009 native acceptance pending
+**Status:** Consolidated H004/H007/H008/H009 integration candidate; native acceptance pending
 **Target solution:** `GenericSidebar_1_0_0_12.zip` (unpublished)
-**Canonical HTML runtime:** 2.16.0
-**Canonical JavaScript runtime:** 2.7.0
+**Canonical HTML runtime:** 2.17.0
+**Canonical JavaScript runtime:** 2.8.0
+
+## Consolidated integration and PR disposition - 2026-12-02
+
+The existing isolated `fix/h004-h007-runtime-recovery` branch and draft #33
+continue verified checkpoint `66b7fbce5051ebab155ccbe49f472c0726582548`
+(hosted run `46957214336`). No competing implementation, PR, H-number or
+owner-branch rewrite is created. H011 #32 remains pinned at
+`5fd174f05e536953a5503ad53441a081c170b092`.
+
+H112's clean shared-navigation candidate
+`81939028e89cc8dcebf01367b1fc76aa7c3aa346` supplies the selectively integrated
+`alwaysRender`, supported `pane.select()`, one-time pre-retention repair and
+separate wrapping tab/action rows. Its owner was contacted directly in the
+existing H112 session; that session returned an error, not an acknowledgement.
+Owner adoption/native acceptance is therefore not claimed. The owner branch
+and worktree are unchanged. No downstream SSA files or environment were changed.
+The current H111 PR head observed was `2ed6dc1149a634981504e6cf2b2604d651a268fe`;
+its reported native evidence belongs to that owner, not to this candidate.
+
+Combined regression-first work additionally:
+
+- Ignores superseded record configuration/auth completions and shares pending
+  native pane creation. Retained same-config panes are selected without reload,
+  preserving contextual agents; no new record-context protocol is invented.
+- Bounds each Core Dataverse read and optional SSO dependency load at 10s.
+  Failures are visible and retryable; no anonymous downgrade is introduced.
+- Preserves the renderer shell on errors and exposes a **Retry** button.
+  Newer configurations cannot be replaced by an older delayed read.
+- Confines popout recovery to the panel content, never the tab/action rows.
+  Page exit closes the owned popup, clears polling/hotkeys and removes frames;
+  late reads cannot recreate them. Browser-cache restoration reinitializes.
+- Leaves native host interactions outside the sidebar document alone. Local
+  Chromium fixture hit tests and actual clicks at widths 360/500/550 verified
+  four selectable wrapping tabs, no action overlap, tab switching during
+  popout, retained iframe identity, static links/buttons and host menu/link
+  activation. Popup tracking was mocked; this is **not Dynamics or H111 UAT**.
+
+All original 182 cases are retained. The combined suite adds 14 behavioral cases
+(52 pane/SSO and 33 renderer cases in the changed files), for **196 cases**:
+28 engineering, 44 Core/package and 124 SSO/renderer/picker. Exact-head hosted
+receipts are published on #33; local mocks never establish authenticated SSO.
+
+### Owner-preserving sequence and dispositions
+
+Heads were re-read, not inferred from timestamps. Open PR review threads had
+no unresolved entries. H011's three recorded review findings are corrected in
+the consumed R2 head; its rejection tests remain in the full preflight.
+
+| PR / work | Observed head | Disposition | Integration meaning |
+| --- | --- | --- | --- |
+| #25 H004 | `32a2681207a8eb4491fe802059fc26bd1ec1fb42` | Integrate | Retain prerequisite Core/SSO reconciliation under its owner |
+| #32 H011 | `5fd174f05e536953a5503ad53441a081c170b092` | Integrate | Engineering layer based on #25; already ancestor of #33 |
+| #33 recovery/integration | `66b7fbce5051ebab155ccbe49f472c0726582548` before this increment | Retain | Sole consolidated product review candidate, stacked on #32 |
+| #24 H007 | `f330ded5f53e366a96f52b478d1d46643333f4a7` | Supersede | Narrow fix already consumed; do not merge duplicate broad history |
+| #23 H008 | `63df4d2e28c26157fb77acb4bbd4f76e4f837ab7` | Supersede | Existing regressions retained in chain and extended, not discarded |
+| #26 H009 | `1d1f2a37795365adc198f00c04534badb685a69b` | Retain | Native acceptance owner/evidence; no stale documentation merge |
+| #31 SSO reconciliation | `26829fb80809cba55d05641cc82cf5c6731f7113` | Supersede | Canonical dependency resolution carried here, never recreate legacy canvas |
+| H112 shared navigation | `81939028e89cc8dcebf01367b1fc76aa7c3aa346` | Integrate | Selective compatible source delta plus combined regressions; downstream adoption deferred |
+
+These are proposed review dispositions, **not PR closures or merges**. Following
+future separate owner approval, preserve the ancestry sequence #25 -> #32 ->
+#33. Do not cherry-pick whole H112 files over the newer optional runtime.
+H009 native verification follows inventory/rollback authorization below; it
+cannot be inferred from Git ancestry or another environment's H111 results.
+
+Pre-integration complete-history bundle SHA-256:
+`EF4BE82B925BE81B834DC75536E7EC758FAE286BBD0E0A07CC6403D369132076`.
+Remote `backup/20261202-h004-integration-baseline` independently reads back at
+`66b7fbce5051ebab155ccbe49f472c0726582548`. Earlier verified baseline/runtime/
+audit refs and bundles remain intact. These are **Git** recovery points only.
 
 ## H004/H007/H008/H009 runtime recovery - 2026-12-02
+
+The following optional-runtime evidence originated at `66b7fbc`. The current
+Core source/package fingerprints below include the subsequent H112 integration.
 
 This continuation consumes H011 PR #32 at exact commit
 `5fd174f05e536953a5503ad53441a081c170b092`, rather than allocating another
@@ -54,7 +127,7 @@ architecture presentation WIP and existing worktrees remain untouched.
   tests were executed; even `WhatIf` requires separately authorized reads.
 
 Static/no-auth regressions pass without mandatory enterprise dependencies.
-Core opener/renderer, solution source and Core ZIP are unchanged from H011.
+Core opener/renderer and Core ZIP now include the integration described above.
 The small local read bounds remain inside each existing resource so static
 initialization does not depend on loading the optional authentication module.
 There is no new runtime resource, scheduler, service or framework fork.
@@ -87,7 +160,7 @@ Existing Spec Kit spec/plan and selected pinned TDD/diagnosis guidance were reus
 
 | Artifact | SHA-256 | Meaning |
 | --- | --- | --- |
-| `GenericSidebar_1_0_0_12.zip` | `971062A5A8C9A8D5B78BB0B4CF801096C7B695DEEF29D7B385A46FE283237C06` | Unchanged Core; four resource mappings verified |
+| `GenericSidebar_1_0_0_12.zip` | `C1A5E0EC64A5CF36D664B7DECBE31428A2D4EC6897CD6B6B5DDB9B37EA8CFA79` | Rebuilt unreleased integrated Core; four resource mappings verified |
 | `GenericSidebarEnterpriseResources_1_0_0.zip` | `AD6A4A113C8BBA5B913FE2ED10C3A53A69084BCCBA4C379F4EC4A706EA77A845` | Rebuilt six-resource/two-schema delivery archive; **not an importable solution** |
 
 H009's adopted offline readback CLI was executed over all ten required resources
@@ -100,8 +173,8 @@ Text uses the verifier's canonical UTF-8/LF contract; binary bytes are exact.
 | Required logical name | Type | Expected SHA-256 |
 | --- | --- | --- |
 | `sidebar_genericsidebarlogo` | 11 | `7d02852f9c3d55d995e0357f39d6f73fb25f3eb13dee94d2fd3ca13e8bd89b44` |
-| `sidebar_sidebar.html` | 1 | `c9b7d8d549098273cd9dd0cddf7ae1cd12e00c07b7ab96a4ba189dac35c5bf75` |
-| `sidebar_sidebar.js` | 3 | `448d6bc0bf693b17bb63926ead643d0ef07707f6d19105faa5f4a15dad298771` |
+| `sidebar_sidebar.html` | 1 | `696d7cbaa80ae9bc7b8b766f8b3c10bf02b0fc37e95ea022b77e94dbf472c5ec` |
+| `sidebar_sidebar.js` | 3 | `c65b907433864b25487c63a3a1f8de0dcdf1b5fb51f7e87af41787e4c17c39b3` |
 | `sidebar_welcome` | 1 | `2d62cc4ed87903b628e92563a1081c2801232d5fdd3107bd957bc633d68a389f` |
 | `sidebar_sso_bootstrap` | 3 | `4f3a607ab68cf03344278c00d04699cd3b9c4cc208fc1e194b5ca7d73026ad8e` |
 | `sidebar_sso_setup` | 3 | `5b2c61ea11475e83a8c49080f965059411863cb49dd12ea415af0792ebda652e` |
@@ -129,11 +202,9 @@ for an old export. Core-only mode remains independent of optional resources.
   independently read back at exact `5fd174f05e536953a5503ad53441a081c170b092`.
   It is not claimed to precede every edit. Existing H004 verified remote
   backup at `32a2681207a8eb4491fe802059fc26bd1ec1fb42` is intact.
-- H112 owns the overlapping shared opener/renderer/navigation increment.
-  Its separate local candidate `81939028e89cc8dcebf01367b1fc76aa7c3aa346`
-  was observed clean; no matching open PR was found at reconciliation.
-  Do not copy its whole files, claim its lifecycle fixes here or merge it
-  without serialized owner integration and fresh combined regressions.
+- H112's selected shared source delta is integrated above, not copied wholesale.
+  Owner acknowledgement/downstream adoption and real Dynamics interaction
+  acceptance remain outstanding; no source PR merge or downstream write occurred.
 - Public GitHub advisory queries identified and enabled fixes despite npm audit
   HTTP400/TLS failures: both Vitest/coverage manifests and resolved mocker now
   use 4.1.12; `adm-zip` uses 0.6.1. This addresses three Vitest/mocker and eight
@@ -149,7 +220,10 @@ for an old export. Core-only mode remains independent of optional resources.
   recheck leaves one **critical** active advisory: cross-spawn 7.0.6 under
   ESLint, GHSA-ghv9-86vm-4v8m. Its advised 7.1.0 is unavailable from the
   configured registry; official-registry verification fails transport/TLS.
-  Global publication is unknown. Fixed `eslint .` does not use the inspected
+  Subsequent integration investigation verified upstream 7.1.2 and ESLint
+  10.16.0 releases, but configured distribution returns E404 for both.
+  Upstream source release is not registry artifact/integrity verification.
+  Fixed `eslint .` does not use the inspected
   config-inspection/environment-reporting spawn paths, but no waiver/clean
   status is inferred. A second picomatch match is explicitly withdrawn.
   Maintained patch availability is an upstream/distribution release gate,
@@ -160,27 +234,63 @@ for an old export. Core-only mode remains independent of optional resources.
 
 ### Consolidated next-stage authorization request (not executed)
 
-To turn source evidence into a target-specific H009 deployment-readiness plan,
-the owner must designate one nonproduction environment **GUID/name/HTTPS URL**,
-existing approved identity, model-driven app ID, exact parent configuration and
-agent rows, and authorize **only a bounded supported read-only preflight**:
+**Target:** Brad - Generic Sidebar Sandbox,
+environment ID `be1878e4-0b53-e7ab-89df-87688979ac97`.
+**Requested, not granted or executed:** one bounded authenticated read-only
+preflight using the existing approved identity. Confirm the exact HTTPS
+organization URL, model-driven app ID, parent configuration and selected agent
+row GUIDs before reads; none is inferred from the environment name or ID.
+No native operation was executed under this instruction.
 
 1. Read exact resource GUID/name/type/content plus published/effective layer and
    solution membership; identify bindings, missing canonical dependencies and
    drift without recreating the legacy canvas or changing bindings.
-2. Read relevant schema, effective permissions and the approved current user's
+2. Read installed solution unique names/versions and resource component versions,
+   relevant schema, effective permissions and the approved current user's
    Dynamics-to-Entra mapping; verify existing registration/redirect/consent
    configuration by approved read-only evidence. Do not acquire another identity.
-3. Verify current recovery point/export identity, retention and restore owner.
+3. Verify current recovery point/export identity, retention and restore owner,
+   including exact resource-GUID before-images, hashes and published/layer state.
    November recovery exports are historical/expired, not usable authorization.
-4. Produce sanitized, independently attributable readback and a resource-GUID,
+4. Compare the ten exact logical names/types/current expected source hashes in
+   the table above. Desired source is Core solution 1.0.0.12, HTML 2.17.0,
+   JS 2.8.0 and optional versions in `SYSTEM_MANIFEST.json.md`. **Installed
+   versions/hashes, layers, permissions and fresh native rollback are unknown.**
+   Run H011 readback only on a fresh attributable export; never relabel a
+   synthetic snapshot as an installed observation.
+5. Produce sanitized, independently attributable readback and a resource-GUID,
    hash-, layer- and environment-exact proposed change/rollback plan. Keep tokens,
    personal identity values and tenant content out of public GitHub receipts.
 
-This request does **not** authorize writes, schema execution, import, deployment,
-Entra changes, seeding, merge or release. Those require a later explicit approval
-of the exact plan. Native two-/four-panel/static/no-auth and authenticated SSO
-acceptance also remain NOT RUN; no native access was attempted in this increment.
+**Potential subsequent components, not an approved change plan:** the two changed
+Core resources (`sidebar_sidebar.html`, `sidebar_sidebar.js`) inside the verified
+four-resource Core ZIP, and only missing/drifted canonical optional resources
+from the six-resource delivery archive. Optional schema, bindings, forms, default
+rows and authentication settings require explicit inventory-based decisions;
+the archive is not an importable solution. Do not run schema/seeder scripts.
+Preserve unrelated components and the obsolete resource's before-state without
+recreating it. Rollback must restore the exact target before-images through
+the selected owner; Git bundles or the older v12 ZIP are not native rollback.
+
+**Native validation plan after separately approved access/change scope:**
+Core-only/static/no-auth without enterprise dependencies; two/four panels and
+multiple linked agents; rapid Case/record/agent switching while retaining the
+intended H111 contextual experience; hide/show/reopen and one-time legacy pane
+repair; tab, popout, zoom, native menu/hyperlink/button interaction at narrow
+widths and supported browser zoom; iframe readiness, timeout, Retry and cleanup;
+real current-user Entra initialization/consent/token-exchange and failure
+handling. Use owner-approved nonproduction test records and an agent whose
+side effects are known. Authenticated agent conversation/sign-in may create
+service/session/audit data and requires separate permission; inventory approval
+does not authorize these interactions.
+
+**Impact/exclusions:** read-only inventory creates ordinary service read/audit
+traffic, not product mutations. Keep exports/tokens/user identifiers private.
+No tenant writes, schema execution, import, deployment/publish, Entra changes,
+seeding, conversation test traffic, PR merge, release or SSA downstream access
+is requested. Any subsequent plan must enumerate GUIDs, exact bytes, layer and
+solution effects, owner fences, supported security-patch availability and a
+fresh rollback before approval. All native/SSO acceptance remains **NOT RUN**.
 
 ## H004 selective reconciliation
 

@@ -43,6 +43,31 @@ H001-H010 objectives and numbering are preserved.
 
 ## Existing H004/H007/H008/H009 continuation - 2026-12-02
 
+### Consolidated integration update
+
+The same #33 candidate continues verified `66b7fbc`, consumes H011 #32 and
+selectively integrates H112 `8193902` shared navigation. Full preflight now
+passes **196 cases** (original 182 retained); rebuilt Core mappings and unchanged
+optional delivery archive verified. Local Chromium fixtures passed, not native
+Dynamics/H111/SSO. Pre-integration remote backup and bundle are verified; all
+owner worktrees/branches preserved.
+
+Proposed dispositions: integrate prerequisites #25 -> #32 into the existing
+#33 review chain; supersede duplicate #23/#24/#31 histories after review;
+retain #26 as native acceptance owner. No merges or closures. Direct H112
+session contact errored and acknowledgement/downstream adoption is outstanding.
+The [consolidated read-only request](../CORE_RUNTIME_RECONCILIATION.md#consolidated-next-stage-authorization-request-not-executed)
+targets Brad - Generic Sidebar Sandbox, `be1878e4-0b53-e7ab-89df-87688979ac97`,
+with no native operation authorized or executed.
+
+Fresh 251-version lock review retains critical cross-spawn. Supported upstream
+7.1.2 and ESLint 10.16.0 source releases are verified but unavailable through
+the configured feed; no bypass/waiver. Existing H004/H007 stay **In review**,
+H009 **Blocked for native acceptance**, not Done. Shared engineering lessons
+are recorded in existing instructions and returned to the upstream issue owner.
+
+### Historical optional-runtime checkpoint
+
 - Existing Copilot SDK VS Code runner continues on isolated
   `fix/h004-h007-runtime-recovery`, exact H011-R2 base `5fd174f`, draft #33;
   runtime checkpoint `d1a1444`.

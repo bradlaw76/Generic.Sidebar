@@ -3,6 +3,8 @@ import { SYNTHETIC_CLIENT_URL, SYNTHETIC_CONFIG_ID, SYNTHETIC_MSAL_ACCOUNT } fro
 
 export function createPaneMock() {
   return {
+    alwaysRender: true,
+    select: vi.fn(),
     navigate: vi.fn().mockResolvedValue(undefined),
     setTitle: vi.fn().mockResolvedValue(undefined),
     setVisible: vi.fn().mockResolvedValue(undefined),

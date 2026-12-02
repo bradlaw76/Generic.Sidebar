@@ -1,7 +1,7 @@
 {
   "system": {
     "name": "Generic.Sidebar",
-    "version": "2.3.1",
+    "version": "2.4.0",
     "solutionVersion": "1.0.0.12",
     "releaseArtifact": null,
     "candidateArtifact": "GenericSidebar_1_0_0_12.zip",
@@ -9,8 +9,8 @@
     "status": "PRE_RELEASE",
     "type": "core-with-optional-enterprise-and-simulator-add-ins",
     "runtimeVersions": {
-      "sidebar_sidebar.html": "2.16.0",
-      "sidebar_sidebar.js": "2.7.0"
+      "sidebar_sidebar.html": "2.17.0",
+      "sidebar_sidebar.js": "2.8.0"
     },
     "enterpriseResourceInventory": "config/enterprise-resources.json",
     "enterpriseRuntimeVersions": {

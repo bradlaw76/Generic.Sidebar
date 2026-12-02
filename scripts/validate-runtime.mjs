@@ -2,9 +2,9 @@
 =============================================================================
 COMPONENT:    Core Runtime Static Validator
 FILE:         scripts/validate-runtime.mjs
-VERSION:      1.5.0
+VERSION:      1.6.0
 AUTHOR:       Generic.Sidebar Team
-LAST UPDATED: 2026-11-17
+LAST UPDATED: 2026-12-02
 ENVIRONMENT:  Node.js
 
 OVERVIEW
@@ -13,6 +13,7 @@ Validates runtime versions, matrix coverage, and required canonical symbols.
 
 CHANGELOG
 -----------------------------------------------------------------------------
+v1.6.0  2026-12-02  Validate integrated H112 Core runtime versions
 v1.5.0  2026-11-17  H004 validate reconciled Core/SSO runtime versions
 v1.4.0  2026-09-05  Require configured-width-aware HTML runtime 2.15.3
 v1.3.0  2026-08-30  Support Node.js releases without import.meta.dirname
@@ -40,7 +41,7 @@ const indexedColumns = [
 
 const required = {
   html: [
-    "VERSION:      2.16.0",
+    "VERSION:      2.17.0",
     "buildPanels",
     "renderRuntime",
     "applyIframeOptions",
@@ -50,7 +51,7 @@ const required = {
     "focusPopoutWindow",
     "restoreEmbeddedContent"
   ],
-  javascript: ["VERSION:      2.7.0", "shouldNavigate", "__GenericSidebarPaneRuntime"],
+  javascript: ["VERSION:      2.8.0", "shouldNavigate", "__GenericSidebarPaneRuntime"],
   matrix: Array.from({ length: 14 }, (_, index) => `CORE-${String(index + 1).padStart(3, "0")}`),
   entity: indexedColumns.map((column) => `<LogicalName>${column}</LogicalName>`),
   mainForm: indexedColumns.map((column) => `datafieldname="${column}"`)
@@ -88,5 +89,5 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log("Static runtime validation passed: HTML 2.16.0, JavaScript 2.7.0, 14 matrix capabilities, 10 indexed columns and form controls.");
+console.log("Static runtime validation passed: HTML 2.17.0, JavaScript 2.8.0, 14 matrix capabilities, 10 indexed columns and form controls.");
 console.log(`Optional enterprise source inventory passed: ${resourceNames.size} resources; not solution/import/SSO acceptance.`);

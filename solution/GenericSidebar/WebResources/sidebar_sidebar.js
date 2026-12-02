@@ -2,9 +2,9 @@
 =============================================================================
 COMPONENT:    sidebar_sidebar
 FILE:         web resources\sidebar_sidebar.js
-VERSION:      2.7.0
+VERSION:      2.8.0
 AUTHOR:       Generic.Sidebar Team
-LAST UPDATED: 2026-11-17
+LAST UPDATED: 2026-12-02
 ENVIRONMENT:  JavaScript
 PORTAL URL:   N/A
 
@@ -69,6 +69,11 @@ TEST CASES
 -----------------------------------------------------------------------------
 CHANGELOG
 -----------------------------------------------------------------------------
+v2.8.0  2026-12-02  Integrate H112 supported pane retention and recovery
+  * Keep hidden pane content mounted and select through the supported API
+  * Repair pre-retention panes once without resetting retained conversations
+  * Ignore superseded record opens and share pending native pane creation
+  * Bound Core configuration and optional dependency waits for explicit retry
 v2.7.0  2026-11-17  H004 reconcile Core pane lifecycle with fail-closed SSO
   * Retain Core runtime API and same-config/route navigation suppression
   * Retry legacy schema only for an explicitly missing optional SSO column
@@ -110,7 +115,7 @@ NON-NEGOTIABLES (Architecture Contract)
   const PANE_ID = "genericSidebarPane";
   const DEFAULTS = { width: 500, fallbackTitle: "Sidebar" };
   const TABLE = "sidebar_genericsidebar";     // your table logical name
-  const WEBRESOURCE_VERSION = "2026.07.23.1";
+  const WEBRESOURCE_VERSION = "2026.12.02.1";
   const SSO_FAILURE_RESOURCE = "sidebar_sso_canvas_fallback.html";
 
   // Track the currently loaded configId on window to survive form reloads
@@ -122,20 +127,36 @@ NON-NEGOTIABLES (Architecture Contract)
     window.__sidebarLoadedRoute = null;
   }
 
+  function readDataverse(table, query) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error("Dataverse Core read timeout")), 10000);
+      Promise.resolve().then(() => Xrm.WebApi.retrieveMultipleRecords(table, query)).then(result => {
+        clearTimeout(timer);
+        resolve(result);
+      }, error => {
+        clearTimeout(timer);
+        reject(error);
+      });
+    });
+  }
+
   async function getEnv(schema) {
     try {
-      const defs = await Xrm.WebApi.retrieveMultipleRecords(
+      const defs = await readDataverse(
         "environmentvariabledefinition",
         `?$select=schemaname,environmentvariabledefinitionid&$filter=schemaname eq '${schema}'&$top=1`
       );
       if (!defs.entities.length) return null;
       const def = defs.entities[0];
-      const vals = await Xrm.WebApi.retrieveMultipleRecords(
+      const vals = await readDataverse(
         "environmentvariablevalue",
         `?$select=value&$filter=environmentvariabledefinitionid eq ${def.environmentvariabledefinitionid}`
       );
       return vals.entities[0]?.value ?? null;
-    } catch { return null; }
+    } catch (error) {
+      console.warn("Optional pane width unavailable; using the default width.", error);
+      return null;
+    }
   }
 
   // Get Default row (or most recent) with minimal fields for header setup + SSO flag.
@@ -145,7 +166,7 @@ NON-NEGOTIABLES (Architecture Contract)
     const ssoSelect = legacySelect + ",sidebar_sso_enabled";
 
     async function queryDefault(select) {
-      const r1 = await Xrm.WebApi.retrieveMultipleRecords(
+      const r1 = await readDataverse(
         TABLE, `?${select}&$filter=sidebar_default eq true&$orderby=modifiedon desc&$top=1`
       );
       if (r1.entities.length) return r1.entities[0];
@@ -153,7 +174,7 @@ NON-NEGOTIABLES (Architecture Contract)
     }
 
     async function queryMostRecent(select) {
-      const r2 = await Xrm.WebApi.retrieveMultipleRecords(
+      const r2 = await readDataverse(
         TABLE, `?${select}&$orderby=modifiedon desc&$top=1`
       );
       if (r2.entities.length) return r2.entities[0];
@@ -184,30 +205,42 @@ NON-NEGOTIABLES (Architecture Contract)
     return cfg;
   }
 
-  async function ensurePane(cfg) {
+  async function ensurePane(cfg, isCurrent = () => true) {
     let pane = Xrm.App.sidePanes.getPane(PANE_ID);
     let isNewPane = false;
 
     if (!pane) {
       isNewPane = true;
-      pane = await Xrm.App.sidePanes.createPane({
+      const creation = window.__sidebarPaneCreation || (window.__sidebarPaneCreation = Xrm.App.sidePanes.createPane({
         paneId: PANE_ID,
         canClose: true,
+        alwaysRender: true,
         width: cfg.width,
         title: cfg.title
         // No imageName property - removed icon support
-      });
+      }));
+      try {
+        pane = await creation;
+      } finally {
+        if (window.__sidebarPaneCreation === creation) window.__sidebarPaneCreation = null;
+      }
+      if (!isCurrent()) return pane;
       // Clear tracking when creating new pane
       window.__sidebarLoadedConfigId = null;
       window.__sidebarLoadedRoute = null;
       console.log("Created new sidebar pane");
     } else {
-      try { if (pane.setTitle && cfg.title) await pane.setTitle(cfg.title); } catch {}
-      // Removed setImage call
-      if (typeof pane.setVisible === "function") await pane.setVisible(true);
+      if (cfg.title) pane.title = cfg.title;
+      if (pane.alwaysRender !== true) {
+        // A previously unmounted resource cannot be recovered from config tracking alone.
+        window.__sidebarLoadedConfigId = null;
+        window.__sidebarLoadedRoute = null;
+      }
+      pane.alwaysRender = true;
+      pane.hidden = false;
       console.log("Reusing existing sidebar pane");
     }
-    if (typeof pane.bringToFront === "function") await pane.bringToFront();
+    pane.select();
     pane.__isNewPane = isNewPane;
     return pane;
   }
@@ -230,6 +263,8 @@ NON-NEGOTIABLES (Architecture Contract)
 
   // Main function that opens the sidebar
   async function openSidebar(executionContext) {
+    const generation = window.__sidebarOpenGeneration = (window.__sidebarOpenGeneration || 0) + 1;
+    const isCurrent = () => window.__sidebarOpenGeneration === generation;
     try {
       console.log("Generic_OpenSidebar called");
       console.log("Current tracked configId:", window.__sidebarLoadedConfigId);
@@ -243,13 +278,15 @@ NON-NEGOTIABLES (Architecture Contract)
       }
 
       const cfg = await getConfig();
+      if (!isCurrent()) return;
       console.log("Configuration loaded:", cfg);
 
       // Parse SSO flag from config record if available
       const ssoEnabledField = cfg.sidebar_sso_enabled;
       cfg.ssoEnabled = (ssoEnabledField === true || ssoEnabledField === 1 || ssoEnabledField === "true");
 
-      const pane = await ensurePane(cfg);
+      const pane = await ensurePane(cfg, isCurrent);
+      if (!isCurrent()) return;
 
       // Pass configId + SSO detection
       const params = new URLSearchParams();
@@ -267,21 +304,38 @@ NON-NEGOTIABLES (Architecture Contract)
               return;
             }
 
+            const scripts = [];
+            let settled = false;
+            const timer = setTimeout(() => finish(new Error("SSO dependency load timeout")), 10000);
+            function finish(error) {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              scripts.forEach(script => {
+                script.onload = null;
+                script.onerror = null;
+                if (error) script.remove();
+              });
+              if (error) reject(error);
+              else resolve();
+            }
             var clientUrl = Xrm.Utility.getGlobalContext().getClientUrl();
             var loadScript = function (name, onLoad) {
+              if (settled) return;
               var script = document.createElement("script");
               script.src = clientUrl + "/WebResources/" + name;
               script.onload = onLoad;
-              script.onerror = function () { reject(new Error("Failed to load " + name)); };
+              script.onerror = function () { finish(new Error("Failed to load " + name)); };
+              scripts.push(script);
               document.head.appendChild(script);
             };
 
             var loadSetup = function () {
               if (typeof window.SidebarSSO !== "undefined" && typeof window.SidebarSSO.handlePaneNavigation === "function") {
-                resolve();
+                finish();
                 return;
               }
-              loadScript("sidebar_sso_setup", resolve);
+              loadScript("sidebar_sso_setup", () => finish());
             };
 
             if (typeof window.SidebarSSO !== "undefined" && typeof window.SidebarSSO.acquireToken === "function") {
@@ -291,11 +345,13 @@ NON-NEGOTIABLES (Architecture Contract)
             }
           });
         } catch (e) {
+          if (!isCurrent()) return;
           await showSsoFailure(pane, params, e);
           return;
         }
       }
 
+      if (!isCurrent()) return;
       const routeKey = cfg.ssoEnabled ? "sso-canvas" : "legacy-canvas";
 
       // Check if the pane already has the same config+route loaded - skip navigate to preserve chat state
@@ -310,8 +366,12 @@ NON-NEGOTIABLES (Architecture Contract)
       if (cfg.ssoEnabled) {
         console.log("[SSO] Using SSO orchestration for pane navigation");
         try {
-          await window.SidebarSSO.handlePaneNavigation(cfg.configId, pane, "sidebar_sso_canvas");
+          await window.SidebarSSO.handlePaneNavigation(cfg.configId, {
+            navigate: request => pane.navigate(request),
+            isCurrent
+          }, "sidebar_sso_canvas");
         } catch (e) {
+          if (!isCurrent()) return;
           await showSsoFailure(pane, params, e);
           return;
         }
@@ -323,12 +383,17 @@ NON-NEGOTIABLES (Architecture Contract)
         });
       }
 
+      if (!isCurrent()) return;
       // Track only navigation that completed successfully.
       window.__sidebarLoadedConfigId = cfg.configId;
       window.__sidebarLoadedRoute = routeKey;
 
       console.log("Sidebar opened successfully");
     } catch (e) {
+      if (!isCurrent()) {
+        console.log("Ignoring a superseded sidebar open failure.");
+        return;
+      }
       console.error("Generic_OpenSidebar error:", e);
       // Show user-friendly error
       if (typeof Xrm !== 'undefined' && Xrm.Navigation) {

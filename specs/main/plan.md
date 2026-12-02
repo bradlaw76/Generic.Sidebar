@@ -7,7 +7,24 @@
 
 ## Summary
 
+### Consolidated integration execution - 2026-12-02
+
+Continue the same PR #33 from verified `66b7fbc`, not a new H-number or product
+branch. Selectively integrate H112 `8193902` supported retention/selection and
+tab/action separation, then reproduce and repair combined record-open/read/
+iframe lifecycle races through existing public seams (FR-043 through FR-045).
+Retain all 182 cases and add 14 behavioral cases. Rebuild the unreleased Core
+v12 ZIP with existing PAC tooling and verify all four mappings; retain the exact
+optional delivery archive. Repeat all 251 lock-version public advisory queries.
+Prepare the consolidated read-only request for Brad - Generic Sidebar Sandbox
+(`be1878e4-0b53-e7ab-89df-87688979ac97`), but execute no native operation.
+Publish source/hosted evidence and proposed PR dispositions in the same draft.
+H112 acknowledgement/adoption and registry patch distribution are explicit
+owner-dependent gates, not reasons to replace their executor or weaken controls.
+
 ### H004/H007/H008/H009 recovery execution - 2026-12-02
+
+Historical optional-runtime phase, superseded by the integration phase above:
 
 Consume H011 R2 `5fd174f05e536953a5503ad53441a081c170b092` without another
 H-number or framework. Reuse its pinned TDD/diagnosis guidance, bounded preflight,
