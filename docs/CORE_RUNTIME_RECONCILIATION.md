@@ -143,6 +143,17 @@ for an old export. Core-only mode remains independent of optional resources.
   private Dependabot enumeration remain **incomplete**, not clean. Normal npm
   clean locked installs and preflight pass; no TLS/scope/security-setting bypass.
   Browser asset identity/SRI is not native-CSP clearance.
+- A subsequent complete public lock-inventory scan found additional transitive
+  issues. Supported updates now use ESLint 10.15.0, minimatch 11.0.9,
+  brace-expansion 5.1.0, Undici 8.13.1 and ws 8.23.0. Final 251-version public
+  recheck leaves one **critical** active advisory: cross-spawn 7.0.6 under
+  ESLint, GHSA-ghv9-86vm-4v8m. Its advised 7.1.0 is unavailable from the
+  configured registry; official-registry verification fails transport/TLS.
+  Global publication is unknown. Fixed `eslint .` does not use the inspected
+  config-inspection/environment-reporting spawn paths, but no waiver/clean
+  status is inferred. A second picomatch match is explicitly withdrawn.
+  Maintained patch availability is an upstream/distribution release gate,
+  not a reason to downgrade/override dependencies or change credentials.
 - Administrator-authored HTML remains a trusted embedding surface, not a
   sandbox guarantee. OAuth protocol suitability and actual authenticated bot
   identity require real acceptance. Rendering/ready signals do not prove SSO.

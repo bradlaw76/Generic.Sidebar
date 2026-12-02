@@ -51,6 +51,15 @@
   authorized. Public advisories enabled Vitest/mocker/coverage 4.1.12 and
   adm-zip 0.6.1 remediation; clean locked restores/preflight pass. Full audit
   remains incomplete because npm audit/private Dependabot retrieval failed.
+- **Dependency follow-through:** complete public queries cover 251 distinct
+  lockfile package/version pairs. Supported ESLint/glob/brace/HTTP/WebSocket
+  updates eliminate the newly observed transitive findings except critical
+  cross-spawn GHSA-ghv9-86vm-4v8m: advised 7.1.0 is unavailable from the
+  configured registry, official registry verification fails transport/TLS.
+  Do not claim global absence, suppress it or force an unsupported downgrade.
+  Picomatch's remaining match is confirmed withdrawn. See SECURITY_GUIDE.md;
+  final audit checkpoint/hosted receipt is appended on draft #33. Runtime/Core/
+  optional archive bytes are unchanged by this dependency-only follow-through.
 
 ## Historical H004 milestone - 2026-11-17 (superseded above)
 

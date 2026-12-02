@@ -225,6 +225,40 @@ locked installs and scoped public queries are not a clean-audit certificate.
 Existing administrator raw-HTML trust and shared native Core lifecycle findings
 also remain release gates; these fixes are not blanket security clearance.
 
+### Complete lock-inventory follow-through
+
+A supported paginated public `GET /advisories?ecosystem=npm&type=reviewed&affects=...`
+query was extended from direct dependencies to every distinct name/version in
+both locks. This found actionable transitive issues beyond the first direct
+package checks. Without overrides, forced peer resolution or downgrades:
+
+- Core jsdom's `ws` moved from 8.21.3 to 8.23.0.
+- ESLint moved within its existing major, 10.8.0 to 10.15.0, enabling its
+  supported `@eslint/config-array` 0.23.6 / minimatch 11.0.9 chain.
+- Brace expansion moved from 5.0.9 to 5.1.0; SSO jsdom's Undici from 8.10.0
+  to 8.13.1, within the existing parent requirements.
+
+The final **251 distinct locked package/version pairs** were re-queried in four
+paginated batches. Remaining reviewed matches:
+
+1. **CRITICAL, unresolved:** [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m),
+   `cross-spawn` 7.0.6 under ESLint. Advisory requires 7.1.0; configured npm
+   reports latest 7.0.6 and returns E404 for 7.1.0. The official npm registry
+   verification route also fails transport/TLS, so global publication status
+   is **unknown**, not asserted absent. Do not force a 6.x downgrade outside
+   ESLint's supported range, vendor an unverified patch or suppress the finding.
+   The inspected ESLint call sites are config inspection/environment reporting;
+   the fixed repository `eslint .` command uses neither. This limits current
+   exposure but is **not a waiver or clean-audit claim**. Approved maintained
+   patch availability/distribution verification remains a release gate.
+2. GHSA-fc5q-39xc-vjpf (picomatch) is **withdrawn**, confirmed by the upstream
+   `withdrawn_at` field; not counted as an active vulnerability or blindly
+   upgraded to make an advisory counter disappear.
+
+No other reviewed matches were returned for that complete locked inventory.
+This does not enumerate CDN-bundled dependencies, unpublished/unreviewed issues,
+malware or tenant policy. The native/SSO and full-security-clearance gates remain.
+
 ### Refresh Token (Entra, Silent SSO)
 
 **Lifetime:** Up to 90 days (with activity)  

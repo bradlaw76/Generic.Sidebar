@@ -61,6 +61,9 @@ H001-H010 objectives and numbering are preserved.
   upstream-owned and did not block this
   implementation. Verified public advisories were patched in the existing test/
   ZIP tooling; full transitive audit remains incomplete, not clean.
+  Complete public lock-inventory follow-through patches supported transitives
+  but retains critical cross-spawn GHSA-ghv9-86vm-4v8m pending an available
+  maintained patch; see SECURITY_GUIDE.md. This remains a release gate.
 - Baseline bundle verified; remote `backup/20261202-h004-runtime-baseline`
   read back at exact H011 SHA. Publication receipts belong on canonical issue
   #21 and the affected drafts; no source branch is merged or rewritten here.

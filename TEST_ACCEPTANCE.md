@@ -34,6 +34,11 @@ panel, static/no-auth and Entra/Copilot acceptance remain owner-gated. Public
 advisory evidence drove Vitest/mocker/coverage 4.1.12 and adm-zip 0.6.1 patches;
 clean locked restores and full preflight pass. Full dependency audit remains
 incomplete; no clean-audit claim. No tenant action, merge or release occurred.
+Complete public lock-inventory follow-through additionally patched supported
+ESLint/glob/brace/HTTP/WebSocket transitives. The final 251-version recheck
+retains critical cross-spawn GHSA-ghv9-86vm-4v8m pending a supported available
+patch; a separate picomatch match is withdrawn. This is a declared release gate,
+not waived by passing tests or current non-use of optional ESLint spawn paths.
 
 ## Historical H004 local evidence - 2026-11-17
 
