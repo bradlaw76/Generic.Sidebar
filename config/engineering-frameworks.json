@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "repository": "bradlaw76/Generic.Sidebar",
+  "baseline": "32a2681207a8eb4491fe802059fc26bd1ec1fb42",
+  "skillBlobs": [
+    { "path": ".github/skills/diagnosing-bugs/SKILL.md", "gitBlob": "d039541ddd1c46e6ddbd662fe99d49b686fc5e12" },
+    { "path": ".github/skills/tdd/SKILL.md", "gitBlob": "01eadaa34e7c9a63a67d6dc3cce1cc81b0e49985" },
+    { "path": ".github/skills/tdd/tests.md", "gitBlob": "7ab86479f925a1f9e8ba680af33cb3b12e015381" },
+    { "path": ".github/skills/tdd/mocking.md", "gitBlob": "71cbfee674d93244ce81d1830b930ca9a69200bd" },
+    { "path": "THIRD_PARTY_NOTICES/matt-pocock-skills-LICENSE", "gitBlob": "f1dd2c09108dde1a5f56097cee8461b3ea834499" }
+  ],
+  "frameworks": [
+    {
+      "repository": "bradlaw76/power-platform-vscode-starter",
+      "revision": "f75f0d726103873e4d08839ce394492d96bf3728",
+      "version": "profile 1.6 / capability contract 1.10.0",
+      "mode": "reviewed-contract-only",
+      "reason": "Starter bootstrap is project-specific and initializes telemetry; no blind bootstrap or source vendoring."
+    },
+    {
+      "repository": "bradlaw76/Power-Platform-vs-code-starter-automation-pipeline",
+      "revision": "c677bfd9e5cbbb88baab582e4edd068b0b6979c7",
+      "version": "0.2.2rc1",
+      "mode": "isolated-local-preview",
+      "reason": "Merged prerelease, not production certification. External checkout only; no service, worker, remote execution or tenant."
+    },
+    {
+      "repository": "bradlaw76/Work-items-standards-",
+      "revision": "78ed980bcf278fe13d4d43d0b3f35468fd943181",
+      "version": "1.0.0",
+      "mode": "governance-reference",
+      "reason": "Issue 21 remains allocation authority; repository mirror cannot allocate identifiers."
+    },
+    {
+      "repository": "github/spec-kit",
+      "revision": "d368e78c2a790f0312b09ec599edde34404a1b1d",
+      "version": "v1.4.7",
+      "mode": "existing-projection",
+      "reason": "Keep mature .specify scripts, agents and constitution; no destructive reinitialization or Python CLI installation."
+    },
+    {
+      "repository": "mattpocock/skills",
+      "revision": "d1478fcb140db0b93c0c8df17bcfd311844749d0",
+      "version": "v1.3.2",
+      "mode": "reviewed-markdown",
+      "reason": "Read only selected pinned guidance; no npm/plugin installation or recursive skill activation."
+    }
+  ],
+  "authorization": {
+    "localChecks": true,
+    "pullRequestPublication": true,
+    "tenantOperations": false,
+    "merge": false,
+    "release": false,
+    "remoteExecution": false
+  }
+}
