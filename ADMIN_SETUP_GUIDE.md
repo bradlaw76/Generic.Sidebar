@@ -1,7 +1,7 @@
 # Generic Sidebar SSO — Admin Setup Guide
 
-**Version:** 2.2.0
-**Last Updated:** 2026-11-17
+**Version:** 2.3.0
+**Last Updated:** 2026-12-02
 **Audience:** Dynamics 365 Administrators, Power Platform Administrators
 
 **H004 candidate boundary:** These are administrator instructions, not evidence
@@ -11,6 +11,17 @@ particular, `sidebar_sso_canvas.html` is the source filename; its deployed
 logical name is `sidebar_sso_canvas` (without `.html`). The optional delivery
 ZIP is not a Dataverse solution. Environment/identity approval is required
 before any upload, schema script, app registration or hosted test.
+
+**Runtime identity requirement:** the signed-in user must be able to read their
+own `systemuser.azureactivedirectoryobjectid`. The configured tenant and each
+cached/returned MSAL account must match that stable object identity. Missing or
+denied mapping fails closed; neither email nor the first cached account is
+trusted. The exact same-origin extensionless redirect is required for SSO.
+No Entra setting is automatically registered or changed.
+
+**Dependencies:** Web Chat 4.18.0 and MSAL Browser 2.38.3 use fixed URLs with
+verified SHA-384 integrity. Tenant CSP/CDN approval and real-browser CORS/SRI
+acceptance are still required; an unavailable script is not anonymous fallback.
 
 ---
 
@@ -244,7 +255,7 @@ Write-Host "SSO fields added successfully!"
    | `sidebar_auth_tenant_id` | Tenant ID | Text | 100 | No (if SSO enabled: Yes) | From Entra directory |
    | `sidebar_auth_api_scope` | API Scope | Text | 200 | No (if SSO enabled: Yes) | Format: `api://client-id/scope` |
    | `sidebar_auth_token_endpoint` | Token Endpoint | Text | 500 | No (if SSO enabled: Yes) | From Copilot Studio Direct Line |
-   | `sidebar_auth_redirect_uri` | Redirect URI | Text | 300 | No | Set an explicitly registered same-origin URI, e.g. `https://<org>.crm9.dynamics.com/WebResources/sidebar_sso_canvas` |
+   | `sidebar_auth_redirect_uri` | Redirect URI | Text | 300 | Yes for SSO | Must exactly match the registered environment URL, e.g. `https://<org>.crm9.dynamics.com/WebResources/sidebar_sso_canvas`; no `.html`, credentials, query or fragment |
    | `sidebar_auth_scopes` | Additional Scopes | Text | 500 | No | Space-separated delegated scopes for the same custom API resource |
 
 4. **Click Save** after adding each field
@@ -391,7 +402,7 @@ verification, production identifiers, and rollback instructions.
    - [https://yourorg.crm9.dynamics.com/WebResources/sidebar_sso_config_validator.html](https://yourorg.crm9.dynamics.com/WebResources/sidebar_sso_config_validator.html)
 
 2. **Paste your values:**
-   - Client ID, Tenant ID, API Scope, Token Endpoint
+   - Client ID, Tenant ID, API Scope, Token Endpoint, exact Redirect URI
    - Click **✓ Validate Configuration**
 
 3. **Check for ✅ or ✗:**
@@ -406,7 +417,7 @@ verification, production identifiers, and rollback instructions.
 2. **Click "Open Sidebar"** (or your custom button)
 3. **Observe:**
    - ✅ You should see Copilot in the sidebar
-   - ✅ No sign-in prompt (SSO handles it)
+   - ✅ Silent sign-in uses the verified current identity; explicit account selection/consent may be required
    - ✅ Agent responds to your questions
    - ✅ Chat history persists in sidebar session
 
@@ -428,9 +439,43 @@ Run this in hosted Dynamics runtime (not local `file://` preview).
    - Confirm chat frame loads for the selected agent.
    - Confirm switching agents updates the routed token endpoint.
 
-4. **Validate fallback behavior:**
-   - Temporarily remove child rows and confirm fallback banner/list appears.
-   - Restore child rows and confirm Dataverse-driven list is used again.
+4. **Validate failure behavior only within approved test scope:**
+   - A successful empty child query shows no configured agents, not bundled agents.
+   - Denied or missing explicit parent reads never select another parent.
+   - Canonical canvas absence/wrong type differs from unverifiable availability.
+   - URL assignment or iframe load alone is not readiness: the picker requires
+     a same-origin, exact-source, handoff-correlated initialization signal.
+   - A 20s readiness failure must show an error with no anonymous/static downgrade.
+     This signal proves local canvas rendering, not successful bot authentication.
+
+### Optional row-seeding safety
+
+The optional [seeder](scripts/seed-generic-sidebar-agent-rows.ps1) now requires
+explicit `-OrgUrl`, `-ParentConfigId`, `-RowsPath` and `-DataverseHeaders` from
+the separately approved same-context caller. It never invokes Azure CLI or
+selects a parent by title/default/latest. Legacy `ParentTitle` and
+`DefaultTokenEndpoint` inputs are rejected. There are no built-in sample rows.
+
+The reviewed JSON manifest shape is:
+
+```json
+{
+  "schemaVersion": 1,
+  "agents": [{
+    "sidebar_agentkey": "approved-agent",
+    "sidebar_name": "Approved agent",
+    "sidebar_isactive": false,
+    "sidebar_isdefaultagent": false
+  }]
+}
+```
+
+Only allowlisted agent fields are accepted; active/default booleans are explicit.
+All existing-key ambiguity checks complete before any write. `-WhatIf` returns
+the exact parent/key action plan and performs no writes, **but still requires
+authorized tenant reads**. It is not an offline preflight or authorization.
+The repository tests replace REST with synthetic local functions; they do not
+run this writer against Dataverse. No seeder execution is authorized here.
 
 ### Debug Mode:
 
@@ -475,11 +520,11 @@ Run this in hosted Dynamics runtime (not local `file://` preview).
   3. Check browser console for exact error message
 
 ### "OAuth card keeps appearing"
-- **Cause:** Loop guard triggered (max 2 silent OAuth attempts exceeded)
+- **Cause:** The agent still requires its documented authentication/consent flow.
 - **Fix:**
-  1. Check Copilot token endpoint logs for errors
-  2. Verify Direct Line channel is enabled in Copilot Studio
-  3. Hard refresh browser (`Ctrl+Shift+R`) to clear cached tokens
+  1. Keep the prompt visible; do not suppress sign-in text or forward the Entra bearer as a conversation activity.
+  2. Verify the approved identity, API audience, token endpoint and agent authentication contract.
+  3. Have the owner approve any additional supported token-exchange protocol before implementation. Header-only exchange is not evidence that the bot accepted authenticated SSO.
 
 ### "Non-SSO embeds not working"
 - **Cause:** Phase 1 implementation broke backwards compatibility

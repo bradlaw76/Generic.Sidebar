@@ -1,6 +1,50 @@
 # Generic.Sidebar ChatGPT Handoff
 
-## H004 current milestone - 2026-11-17
+## H004/H007/H008/H009 runtime recovery - 2026-12-02
+
+- **Existing allocation/runner:** H004/H007/H008/H009; current Copilot SDK VS
+  Code continuation, no new H-number, identity, live lease or competing writer.
+- **Branch/base:** `fix/h004-h007-runtime-recovery`, isolated on exact H011
+  PR #32 commit `5fd174f05e536953a5503ad53441a081c170b092`; stacked review
+  targets `engineering/h011-framework-adoption`, not an owner-branch rewrite.
+- **Runtime:** exact canonical redirect; MSAL 2.x initialization; bounded
+  Dataverse/library/auth/exchange/readiness operations; verified account mapping;
+  no bearer conversation activities or hidden OAuth prompts; correlated canvas
+  readiness; cancel stale clicks/reads/auth/navigation; GUID-based routing,
+  isolated recoverable history and exact-parent failure behavior. Existing
+  optional seeder now requires explicit reviewed targets and supplied headers.
+- **Local verification:** 28 engineering + 44 Core/package + 110 SSO/picker =
+  **182 passing cases**, existing lint/schema/runtime/skill/package gates pass.
+  Local Node 22 does not establish hosted Node 24 acceptance. Five engineering
+  seeder cases mock REST; no tenant call or script write was performed.
+- **Packages:** Core ZIP unchanged, SHA-256
+  `971062A5A8C9A8D5B78BB0B4CF801096C7B695DEEF29D7B385A46FE283237C06`;
+  optional delivery archive SHA-256
+  `AD6A4A113C8BBA5B913FE2ED10C3A53A69084BCCBA4C379F4EC4A706EA77A845`.
+  Six optional resources/two schema sources verified; not a solution import.
+- **H009 preparation:** all ten resources passed the H011 CLI against an
+  explicitly synthetic source snapshot. Provenance remains unverified;
+  installed content, effective layers, permissions and native/authenticated
+  SSO acceptance are **NOT RUN**.
+- **Preservation:** verified pre-edit complete-history bundle and read-back
+  remote baseline `backup/20261202-h004-runtime-baseline`; original dirty SSO
+  workspace/presentation WIP and owner worktrees remain untouched. No Core
+  opener/renderer, solution source or Core ZIP changes.
+- **Coordination:** #31 acknowledgement
+  [7355371193](https://github.com/bradlaw76/Generic.Sidebar/pull/31#issuecomment-7355371193);
+  Automation owner continuation
+  [7355371855](https://github.com/bradlaw76/Power-Platform-vs-code-starter-automation-pipeline/issues/33#issuecomment-7355371855).
+  Issue #33 remains upstream-owned/nonblocking. H112 shared surfaces remain
+  separate; its observed local candidate `8193902` is not integrated.
+- **Next authorization:** the single bounded read-only target/environment and
+  recovery verification request is in
+  [the runtime recovery evidence](CORE_RUNTIME_RECONCILIATION.md#consolidated-next-stage-authorization-request-not-executed).
+  No tenant access, writes/import/deployment, Entra change, merge or release
+  authorized. Public advisories enabled Vitest/mocker/coverage 4.1.12 and
+  adm-zip 0.6.1 remediation; clean locked restores/preflight pass. Full audit
+  remains incomplete because npm audit/private Dependabot retrieval failed.
+
+## Historical H004 milestone - 2026-11-17 (superseded above)
 
 - **Owner/runner:** Brad / existing Copilot SDK VS Code runner; approved GitHub
   identity unchanged. H004 implementation explicitly authorized in the current

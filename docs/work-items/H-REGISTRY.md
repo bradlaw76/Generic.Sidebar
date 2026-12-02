@@ -40,3 +40,25 @@ H001-H010 objectives and numbering are preserved.
   A passing local suite or published draft does not mark this assignment Done.
 - Next authorized item: H011 review and upstream generic queue-intake handoff;
   next existing product item: H007/H009 dependency reconciliation, not a new SSO implementation.
+
+## Existing H004/H007/H008/H009 continuation - 2026-12-02
+
+- Existing Copilot SDK VS Code runner continues on isolated
+  `fix/h004-h007-runtime-recovery`, exact H011-R2 base `5fd174f`.
+  This is runtime recovery under existing allocations, not H012 or a new lease.
+- Optional setup/bootstrap/canvas/validator/picker corrections, the existing
+  optional seeder and executable tests are implemented. Core opener/renderer,
+  solution source and original dirty owner worktrees are unchanged.
+- Local H011 preflight: 182 passing cases, lint/schema/skill checks, unchanged
+  Core package parity and rebuilt optional delivery contract pass. H009's
+  ten-resource readback was exercised with synthetic source bytes only.
+- H004/H007 remain **In review**, not Done; H008 has new local runtime evidence.
+  H009 remains **Blocked for native acceptance** pending the precise read-only
+  authorization request in [recovery evidence](../CORE_RUNTIME_RECONCILIATION.md).
+- H112 overlapping Core lifecycle/navigation work stays with its executor.
+  Automation Pipeline issue #33 remains upstream-owned and did not block this
+  implementation. Verified public advisories were patched in the existing test/
+  ZIP tooling; full transitive audit remains incomplete, not clean.
+- Baseline bundle verified; remote `backup/20261202-h004-runtime-baseline`
+  read back at exact H011 SHA. Publication receipts belong on canonical issue
+  #21 and the affected drafts; no source branch is merged or rewritten here.

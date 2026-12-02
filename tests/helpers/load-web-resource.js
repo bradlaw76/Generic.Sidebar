@@ -174,7 +174,18 @@ export async function loadSsoFallback({ retry } = {}) {
   };
 }
 
-export async function loadSsoCanvas({ handoffId, consumeTokenHandoff, fetch, webChat, allowedConsoleErrors } = {}) {
+export async function loadSsoValidator() {
+  const html = await readFile(path.join(repositoryRoot, "web resources", "sidebar_sso_config_validator.html"), "utf8");
+  const resource = createDom(html, {
+    url: "https://contoso.crm.dynamics.com/WebResources/sidebar_sso_config_validator.html",
+  });
+  const { window } = resource.dom;
+  await waitForInitialDocumentLoad(window);
+  for (const script of inlineScripts(window.document)) window.eval(script.textContent);
+  return { window, document: window.document, close: resource.close };
+}
+
+export async function loadSsoCanvas({ handoffId, consumeTokenHandoff, fetch, webChat, postMessage, allowedConsoleErrors } = {}) {
   const sourcePath = path.join(repositoryRoot, "web resources", "sidebar_sso_canvas.html");
   const html = await readFile(sourcePath, "utf8");
   const data = encodeURIComponent(`handoffId=${handoffId || ""}`);
@@ -187,7 +198,7 @@ export async function loadSsoCanvas({ handoffId, consumeTokenHandoff, fetch, web
 
   Object.defineProperty(dom.window, "parent", {
     configurable: true,
-    value: { SidebarSSO: { consumeTokenHandoff } },
+    value: { SidebarSSO: { consumeTokenHandoff }, postMessage },
   });
   dom.window.fetch = fetch;
   dom.window.WebChat = webChat;
@@ -211,11 +222,15 @@ export async function loadSsoCanvas({ handoffId, consumeTokenHandoff, fetch, web
   };
 }
 
-export async function loadLinkedAgentPicker({ parentXrm, openerXrm, sessionData, allowedConsoleErrors, msal } = {}) {
+export async function loadLinkedAgentPicker({
+  parentXrm, openerXrm, sessionData, allowedConsoleErrors, msal,
+  sessionKey = "ai_sessions", storageFailure = false,
+  query = "?configId=11111111-1111-4111-8111-111111111111",
+} = {}) {
   const sourcePath = path.join(repositoryRoot, "SO Sign In", "vz_AgentSidePanelHTML.html");
   const html = await readFile(sourcePath, "utf8");
   const resource = createDom(html, {
-    url: "https://contoso.crm.dynamics.com/WebResources/vz_AgentSidePanelHTML.html?configId=11111111-1111-4111-8111-111111111111",
+    url: `https://contoso.crm.dynamics.com/WebResources/vz_AgentSidePanelHTML.html${query}`,
     allowedConsoleErrors,
   });
   const { dom } = resource;
@@ -230,7 +245,16 @@ export async function loadLinkedAgentPicker({ parentXrm, openerXrm, sessionData,
     value: openerXrm ? { Xrm: openerXrm } : null,
   });
   if (sessionData) {
-    dom.window.sessionStorage.setItem("ai_sessions", JSON.stringify(sessionData));
+    dom.window.sessionStorage.setItem(sessionKey, typeof sessionData === "string" ? sessionData : JSON.stringify(sessionData));
+  }
+  if (storageFailure) {
+    Object.defineProperty(dom.window, "sessionStorage", {
+      value: {
+        getItem() { throw new Error("Synthetic storage denied"); },
+        setItem() { throw new Error("Synthetic storage denied"); },
+        removeItem() { throw new Error("Synthetic storage denied"); },
+      },
+    });
   }
   dom.window.msal = msal || {
     PublicClientApplication: class PublicClientApplication {

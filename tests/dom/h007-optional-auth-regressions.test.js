@@ -2,7 +2,7 @@
 =============================================================================
 COMPONENT:    Optional Authentication Product Regressions
 FILE:         tests/dom/h007-optional-auth-regressions.test.js
-VERSION:      1.0.0
+VERSION:      1.1.0
 AUTHOR:       Generic.Sidebar Team
 LAST UPDATED: 2026-12-02
 ENVIRONMENT:  Vitest | jsdom | Synthetic Xrm boundary
@@ -13,7 +13,8 @@ PREREQUISITES: Existing tests lockfile dependencies only.
 SECURITY MODEL: Synthetic records and URLs; no browser/network/tenant operation.
 KNOWN LIMITATIONS: Does not prove installed iframe or native Dynamics behavior.
 TEST CASES:   H007/H008 canonical picker and Core optional-auth regressions.
-CHANGELOG:    v1.0.0 2026-12-02 H011-R2 disjoint product regression increment.
+CHANGELOG:    v1.1.0 2026-12-02 Supply actual Dataverse row identities.
+              v1.0.0 2026-12-02 H011-R2 disjoint product regression increment.
 NON-NEGOTIABLES: Never install a legacy SSO alias or treat mocks as native proof.
 =============================================================================
 */
@@ -33,6 +34,7 @@ describe("H007 optional authentication remains independent of static agents", ()
       sidebar_sso_enabled: false,
     };
     const records = ["first", "second"].map((key, index) => ({
+      sidebar_genericsidebaragentid: `44444444-4444-4444-8444-44444444444${index}`,
       sidebar_agentkey: key,
       sidebar_displayname: `Static ${key}`,
       sidebar_embedcode: `<iframe src="https://${key}.example.test/chat"></iframe>`,

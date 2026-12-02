@@ -125,6 +125,22 @@ Visitors can view the landing page with release statistics, a downloads page wit
 - **FR-033**: Iframe widget embeds (Copilot, Canvas Apps) MUST NOT have `ensureFullHeightHtml()` applied; widgets control their own layout.
 - **FR-034**: Auto-zoom MUST be triggered by title keywords ("phone", "genesys") regardless of embed type.
 
+#### H004/H007/H008/H009 optional-runtime recovery (2026-12-02)
+
+- **FR-035**: Core and explicitly unauthenticated static agents MUST remain usable without optional SSO scripts/schema. Enterprise depends on Core, never the reverse.
+- **FR-036**: SSO MUST require the exact HTTPS environment-origin `/WebResources/sidebar_sso_canvas` redirect, without `.html`, credentials, query or fragment. Missing values MUST NOT default to the host page.
+- **FR-037**: Cached and returned MSAL accounts MUST match the current Dynamics user's `systemuser.azureactivedirectoryobjectid` and the configured tenant. Missing/denied identity mapping MUST fail closed; unordered cache position or email MUST NOT establish identity.
+- **FR-038**: Silent requests MUST settle within 5s, each optional Dataverse read and library/client initialization within 10s, popup within 60s, complete exchange including response body within 15s, and picker canvas readiness within 20s. Timeout/disposal MUST prevent late navigation or rendering; superseded clicks/configuration/identity reads MUST NOT initiate authentication.
+- **FR-039**: The picker MUST verify canonical canvas name/type via supported Web API reads and correlate readiness by exact origin, iframe source, handoff and current selection generation. Assignment/load alone MUST NOT mean ready; access/transport errors MUST NOT be called resource absence.
+- **FR-040**: Explicit parent-read failures MUST NOT select another parent. Agent dispatch MUST use unique row GUIDs; history MUST be configuration/user scoped and noncritical when storage is corrupt or unavailable.
+- **FR-041**: The delegated Entra bearer MUST remain confined to the approved exchange header, never activities or navigation URLs. OAuth cards and legitimate sign-in messages MUST remain visible. Third-party SSO scripts MUST use versioned URLs and verified integrity.
+- **FR-042**: Optional agent seeding MUST require an explicit parent, reviewed rows and supplied authorized headers; it MUST NOT acquire another credential, choose a parent, invent demo rows or default agents to active. All target ambiguity MUST be checked before writes; WhatIf remains a read-requiring plan, not offline authorization.
+
+Verification seams: existing real-source picker/SSO/validator tests plus the
+engineering preflight and offline seeder REST boundary. H009 installed/effective
+layer, real Entra/Copilot and H112 shared Core lifecycle acceptance remain
+separately gated; these requirements do not certify them.
+
 - **FR-027**: Performance targets — Pane open: p50 ≤ 2s, p95 ≤ 4s; Site interactions: p50 ≤ 1s, p95 ≤ 2s.
 - **FR-028**: Automated testing scope [NEEDS CLARIFICATION: include unit/integration tests or rely on manual acceptance only?].
 - **FR-029**: Admin-only banner visibility rules [NEEDS CLARIFICATION: which roles or security groups control visibility?].

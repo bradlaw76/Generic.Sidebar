@@ -1,7 +1,7 @@
 # Generic Sidebar SSO — Security Guide
 
-**Version:** 2.0.1
-**Last Updated:** 2026-08-05
+**Version:** 2.1.0
+**Last Updated:** 2026-12-02
 **Audience:** Security Officers, Platform Administrators, Developers
 
 ---
@@ -41,6 +41,19 @@ Generic Sidebar SSO implements OAuth 2.0 PKCE (Proof Key for Code Exchange) with
 - The launcher keeps runtime token data in a short-lived, one-time in-memory handoff.
 - The canvas URL receives only a cryptographically random handoff ID and removes it after consumption.
 - End-to-end SSO verification must be performed in hosted Dynamics runtime, not `file://` preview.
+- The runtime binds `systemuser.azureactivedirectoryobjectid` to MSAL
+  `account.localAccountId` plus `tenantId` for both cached and returned accounts.
+  Unreadable/ambiguous/mismatched identity fails closed; email is not a binding.
+- The registered redirect must exactly equal the HTTPS environment origin plus
+  `/WebResources/sidebar_sso_canvas`. The legacy alias and `.html` suffix are
+  not redirects for this inventory; no fallback to the current page is allowed.
+- The Entra bearer is confined to the authorized exchange header. No
+  `tokens/response` activity is emitted and OAuth cards/messages are not hidden.
+  Any agent requiring another token-exchange protocol needs a separate reviewed
+  contract; local rendering does not prove authenticated bot acceptance.
+- Silent/library/initialization/popup/exchange/readiness waits are bounded.
+  Picker generation and iframe-source/origin/handoff checks reject stale work;
+  canvas disposal aborts exchange and closes its Direct Line connection.
 
 ---
 
@@ -75,8 +88,8 @@ Generic Sidebar SSO implements OAuth 2.0 PKCE (Proof Key for Code Exchange) with
 │  ├─ Claims token once from the same-origin parent broker        │
 │  ├─ Exchanges for Direct Line token (Copilot Studio)            │
 │  ├─ Rejects missing, expired, or replayed handoff IDs           │
-│  ├─ Renders Web Chat with OAuth middleware                      │
-│  └─ Caches Direct Line token in sessionStorage                  │
+│  ├─ Renders Web Chat without forwarding the Entra bearer        │
+│  └─ Keeps Direct Line token in its in-memory client              │
 │                                                                   │
 └─────────────────────────────────────────────────────────────────┘
         ↓                                  ↓
@@ -106,7 +119,8 @@ Generic Sidebar SSO implements OAuth 2.0 PKCE (Proof Key for Code Exchange) with
 | **Browser→Copilot** | HTTPS TLS 1.2+ | Azure infrastructure |
 | **Configuration Storage** | Dataverse RBAC + TLS | Tenant administrator |
 | **Token Cache** | sessionStorage (not persistent) | Browser isolation |
-| **Redirect Validation** | PKCE + URL match | MSAL library + Entra |
+| **Redirect Validation** | Exact environment-origin canonical URL, PKCE | Setup/validator + MSAL + Entra |
+| **Account Binding** | Current Dynamics user's Entra object ID + tenant | Setup + MSAL response validation |
 
 ### Token Handoff
 
@@ -152,7 +166,7 @@ New token issued → cache updated
 ```
 Canvas exchanges (accessToken, tokenEndpoint)
     ↓
-POST to Copilot token endpoint with Bearer accessToken
+GET to approved Copilot token endpoint with Bearer accessToken; redirects rejected
     ↓
 Copilot validates accessToken via Entra
     ↓
@@ -161,7 +175,55 @@ Copilot issues Direct Line token (exp: 30–60 min)
 WebChat uses Direct Line token to connect to agent
 ```
 
-**Security:** Direct Line token is Copilot-scoped (cannot be used elsewhere), browser-scoped (cannot be extracted by other domains).
+**Security:** A Direct Line token is a bearer credential for its authorized bot/
+conversation scope, not a browser-bound proof of user identity. Do not log or
+expose it; trusted same-origin scripts and compromised clients can access it.
+
+### Pinned browser dependencies and audit limits
+
+| Asset | Versioned URL | Verified SHA-256 |
+| --- | --- | --- |
+| Web Chat 4.18.0 | `https://cdn.botframework.com/botframework-webchat/4.18.0/webchat.js` | `fdc0a6a1f7b4fafbee34f521a9bb884e0964761c3d592e9742b1fda82b1660e5` |
+| MSAL Browser 2.38.3 | `https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js` | `595c0a2dd235b9558f1947565bb9787ada65fc06274de64abc05230f376f54dd` |
+
+SHA-384 SRI values are applied to the corresponding script elements. Bytes were
+downloaded and hashed on 2026-12-02, not executed or vendored. This establishes
+byte identity, not vulnerability clearance, licensing clearance or tenant CSP
+approval. The newer npm Web Chat version is not substituted blindly: its
+corresponding 4.19.2 Bot Framework CDN URL returned BlobNotFound.
+
+### Verified development dependency remediation - 2026-12-02
+
+The public GitHub advisory API supplied actionable evidence without enabling
+Dependabot or changing identity/scopes:
+
+| Existing dependency | Final pin | Verified finding addressed |
+| --- | --- | --- |
+| Vitest and coverage, both manifests | 4.1.12 | [GHSA-82fw-gwwq-j7x9](https://github.com/advisories/GHSA-82fw-gwwq-j7x9), plus mocker manual registration [GHSA-qxg6-89mg-rqv8](https://github.com/advisories/GHSA-qxg6-89mg-rqv8) and Windows bypass [GHSA-xp26-3454-mjgp](https://github.com/advisories/GHSA-xp26-3454-mjgp). The intermediate 4.1.11 fix is insufficient. |
+| `adm-zip` | 0.6.1 | Duplicate entry interpretation, decompression bounds/DoS, extraction permission/symlink findings affecting 0.5.16; see IDs below. |
+
+ZIP advisories excluded by the final pin: GHSA-p634-w6r4-rjp2,
+GHSA-c6fg-446q-cg94, GHSA-8238-w5pm-2374, GHSA-rcw4-f5rp-g42v,
+GHSA-j5f4-cc29-5x44, GHSA-7q85-xj36-vmfc, GHSA-vwc7-r8mq-g2x9 and
+GHSA-xcpc-8h2w-3j85. Public affected-version queries returned no matches for
+final Vitest/mocker/coverage/ZIP pins, resolved Vite 8.3.8 / Rolldown 1.2.19,
+the other direct test dependencies, optional Power Apps SDK 1.2.12 and pinned
+MSAL/Web Chat packages. These are scoped point-in-time queries, **not a complete
+transitive or bundled-browser dependency audit**.
+
+The same Vitest framework is retained; moving Core from unmaintained 3.x to
+maintained 4.x is required for these fixes. Locks were generated with isolated
+npm 11.6.4 after npm 10's optional-peer resolver crashed. Normal npm 10 clean
+locked installs and the full preflight then passed; no force/legacy-peer flags,
+global npm installation or npm configuration changes were used.
+
+Full audit status remains **incomplete**: configured npm audit returns HTTP400;
+the official registry attempt fails TLS negotiation; private Dependabot alert
+enumeration is unavailable under existing repository configuration/scope.
+No TLS, authentication or repository security setting was weakened. Successful
+locked installs and scoped public queries are not a clean-audit certificate.
+Existing administrator raw-HTML trust and shared native Core lifecycle findings
+also remain release gates; these fixes are not blanket security clearance.
 
 ### Refresh Token (Entra, Silent SSO)
 
@@ -296,10 +358,10 @@ If you're processing Protected Health Information (PHI), follow these controls:
 
 If token compromise suspected:
 
-1. **Immediately rotate Client Secret:**
-   - Entra app → Certificates & secrets → Delete compromised secret
-   - Create new secret
-   - Update Dataverse field
+1. **Engage the authorized identity/security owner:**
+   - Browser SSO is a public client and has no client secret to rotate.
+   - Rotate any actually compromised server-side credential under its approved
+     runbook; never copy a replacement secret into browser-readable Dataverse.
 
 2. **Revoke all sessions:**
    - Go to Entra app → Sessions (if available)
@@ -360,8 +422,8 @@ If token compromise suspected:
 ### Token Compromise Checklist
 
 **Immediate (0–5 minutes):**
-- [ ] Rotate Client Secret in Entra
-- [ ] Update Dataverse field with new secret
+- [ ] Engage the authorized identity owner for token/session containment
+- [ ] Rotate only compromised server-side credentials; never store them in browser-readable fields
 - [ ] Monitor for suspicious Copilot activity
 
 **Short-term (5–30 minutes):**
@@ -399,7 +461,7 @@ Before going to production:
 - [ ] API Scope starts with `api://` (e.g., `api://3a669365.../Test.Read`)
 - [ ] Token Endpoint is HTTPS + contains `directline/token`
 - [ ] Redirect URI matches your org URL exactly
-- [ ] Dataverse `sidebar_auth_client_secret` field is **encrypted**
+- [ ] No client secret is exposed through browser-readable Dataverse configuration
 - [ ] Dataverse audit enabled on SSO fields
 - [ ] No secrets in source code (check git history)
 - [ ] HIPAA compliance controls enabled (if applicable)

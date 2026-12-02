@@ -2,9 +2,9 @@
 =============================================================================
 COMPONENT:    vz_AgentSidePanelHTML
 FILE:         SO Sign In\vz_AgentSidePanelHTML.html
-VERSION:      2.2.0
+VERSION:      2.3.0
 AUTHOR:       Generic.Sidebar Team
-LAST UPDATED: 2026-11-17
+LAST UPDATED: 2026-12-02
 ENVIRONMENT:  HTML | JavaScript | Dynamics 365 Web Resource
 PORTAL URL:   N/A
 
@@ -18,6 +18,8 @@ selected agent through the existing SSO canvas.
 -----------------------------------------------------------------------------
 CHANGELOG
 -----------------------------------------------------------------------------
+v2.3.0  2026-12-02  Require exact parent/row identities, isolate recoverable history,
+                    bound reads, cancel stale clicks/auth and verify canvas availability/readiness.
 v2.2.0  2026-11-17  H004/H006/H007 reuse validated, single-use SSO handoff
                     and remove environment-specific identity/endpoint defaults.
 v2.1.3  2026-11-17  H007 surfaces linked-agent configuration and dependency failures
@@ -580,9 +582,12 @@ v2.0.0  2026-07-22  Replaced hardcoded agent list with Dataverse-backed
             sidebarConfig: null,
             agents: [],
             agentsByKey: {},
-            sessions: JSON.parse(sessionStorage.getItem("ai_sessions") || "[]"),
+            sessions: [],
+            historyKey: null,
             lastKey: null,
-            usingFallbackAgents: false
+            usingFallbackAgents: false,
+            navigationGeneration: 0,
+            cancelCanvasNavigation: null
         };
 
         var quickActions = document.getElementById("quickActions");
@@ -602,6 +607,7 @@ v2.0.0  2026-07-22  Replaced hardcoded agent list with Dataverse-backed
         document.getElementById("btnReset").addEventListener("click", resetAll);
         document.getElementById("changeAgentBtn").addEventListener("click", showActions);
         document.getElementById("backToAgentsBtn").addEventListener("click", showActions);
+        window.addEventListener("pagehide", resetFrame, { once: true });
 
         init();
 
@@ -687,29 +693,50 @@ v2.0.0  2026-07-22  Replaced hardcoded agent list with Dataverse-backed
             return msg.indexOf("could not find a property") >= 0 || msg.indexOf("property named") >= 0;
         }
 
+        function readDataverse(method, args) {
+            return new Promise(function (resolve, reject) {
+                var timer = setTimeout(function () { reject(new Error("Dataverse picker read timeout")); }, 10000);
+                Promise.resolve().then(function () {
+                    return state.xrm.WebApi[method].apply(state.xrm.WebApi, args);
+                }).then(function (result) {
+                    clearTimeout(timer);
+                    resolve(result);
+                }, function (error) {
+                    clearTimeout(timer);
+                    reject(error);
+                });
+            });
+        }
+
         function loadSidebarConfig() {
             if (!state.xrm || !state.xrm.WebApi) {
                 return Promise.resolve(getFallbackSidebarConfig());
             }
 
-            var requestedConfigId = normalizeGuid(getQueryParam("configId"));
+            var explicitConfigId = getQueryParam("configId");
+            var requestedConfigId = normalizeGuid(explicitConfigId);
             var baseSelect = "?$select=sidebar_genericsidebarid,sidebar_title";
             var extendedSelect = "?$select=sidebar_genericsidebarid,sidebar_title,sidebar_sso_enabled";
 
-            if (requestedConfigId) {
-                return state.xrm.WebApi.retrieveRecord(TABLE, requestedConfigId, extendedSelect)
+            if (explicitConfigId !== null) {
+                if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(requestedConfigId)) {
+                    return Promise.reject(new Error("Invalid explicit sidebar configuration ID"));
+                }
+                return readDataverse("retrieveRecord", [TABLE, requestedConfigId, extendedSelect])
                     .catch(function (error) {
                         if (isMissingPropertyError(error) && /sidebar_sso_enabled/i.test(error.message)) {
-                            return state.xrm.WebApi.retrieveRecord(TABLE, requestedConfigId, baseSelect)
+                            return readDataverse("retrieveRecord", [TABLE, requestedConfigId, baseSelect])
                                 .then(function (record) {
                                     return Object.assign({}, record, { sidebar_sso_enabled: false });
                                 });
                         }
                         throw error;
                     })
-                    .then(mapSidebarConfig)
-                    .catch(function () {
-                        return getDefaultSidebarConfig();
+                    .then(function (record) {
+                        if (normalizeGuid(record.sidebar_genericsidebarid).toLowerCase() !== requestedConfigId.toLowerCase()) {
+                            throw new Error("Returned sidebar configuration does not match the requested parent");
+                        }
+                        return mapSidebarConfig(record);
                     });
             }
 
@@ -720,10 +747,10 @@ v2.0.0  2026-07-22  Replaced hardcoded agent list with Dataverse-backed
             var baseSelect = "$select=sidebar_genericsidebarid,sidebar_title";
             var select = baseSelect + ",sidebar_sso_enabled";
             function query(suffix) {
-                return state.xrm.WebApi.retrieveMultipleRecords(TABLE, "?" + select + suffix)
+                return readDataverse("retrieveMultipleRecords", [TABLE, "?" + select + suffix])
                     .catch(function (error) {
                         if (!isMissingPropertyError(error) || !/sidebar_sso_enabled/i.test(error.message)) throw error;
-                        return state.xrm.WebApi.retrieveMultipleRecords(TABLE, "?" + baseSelect + suffix)
+                        return readDataverse("retrieveMultipleRecords", [TABLE, "?" + baseSelect + suffix])
                             .then(function (result) {
                                 result.entities = result.entities.map(function (record) {
                                     return Object.assign({}, record, { sidebar_sso_enabled: false });
@@ -744,7 +771,10 @@ v2.0.0  2026-07-22  Replaced hardcoded agent list with Dataverse-backed
         }
 
         function normalizeAgentRow(record, index) {
-            var key = record.sidebar_agentkey || record.sidebar_name || record.sidebar_displayname || ("agent-" + index);
+            var key = normalizeGuid(record.sidebar_genericsidebaragentid).toLowerCase();
+            if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(key)) {
+                throw new Error("Linked agent is missing a valid row identity");
+            }
             var activeByFlag = record.sidebar_isactive !== false;
             var activeByState = typeof record.statecode === "number" ? record.statecode === 0 : true;
             return {
@@ -781,7 +811,7 @@ v2.0.0  2026-07-22  Replaced hardcoded agent list with Dataverse-backed
                 "&$orderby=sidebar_sortorder asc,createdon asc"
             ].join("");
 
-            return state.xrm.WebApi.retrieveMultipleRecords(AGENT_TABLE, query)
+            return readDataverse("retrieveMultipleRecords", [AGENT_TABLE, query])
                 .then(function (result) {
                     state.usingFallbackAgents = false;
                     var activeAgents = result.entities
@@ -795,8 +825,9 @@ v2.0.0  2026-07-22  Replaced hardcoded agent list with Dataverse-backed
             state.agents = agents.slice().sort(function (left, right) {
                 return (left.sortOrder || 0) - (right.sortOrder || 0);
             });
-            state.agentsByKey = {};
+            state.agentsByKey = Object.create(null);
             state.agents.forEach(function (agent) {
+                if (state.agentsByKey[agent.key]) throw new Error("Duplicate linked-agent row identity");
                 state.agentsByKey[agent.key] = agent;
             });
         }
@@ -894,8 +925,35 @@ v2.0.0  2026-07-22  Replaced hardcoded agent list with Dataverse-backed
 
         function saveSession(key) {
             state.sessions.push({ key: key, ts: Date.now() });
-            sessionStorage.setItem("ai_sessions", JSON.stringify(state.sessions));
+            if (state.historyKey) {
+                try {
+                    sessionStorage.setItem(state.historyKey, JSON.stringify(state.sessions));
+                } catch (error) {
+                    console.warn("[Generic Sidebar] History could not be saved; this picker remains usable.", error);
+                }
+            }
             renderHistory();
+        }
+
+        function loadHistory() {
+            var userSettings = state.xrm && state.xrm.Utility.getGlobalContext().userSettings;
+            var userId = normalizeGuid(userSettings && userSettings.userId).toLowerCase();
+            var configId = normalizeGuid(state.sidebarConfig.configId).toLowerCase();
+            var guid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+            if (!guid.test(configId) || !guid.test(userId)) {
+                console.warn("[Generic Sidebar] History persistence disabled: configuration or user identity is unavailable.");
+                return;
+            }
+            state.historyKey = "ai_sessions:v2:" + configId + ":" + userId;
+            try {
+                var sessions = JSON.parse(sessionStorage.getItem(state.historyKey) || "[]");
+                if (!Array.isArray(sessions) || !sessions.every(function (session) {
+                    return session && guid.test(session.key || "") && Number.isFinite(session.ts) && session.ts >= 0;
+                })) throw new Error("Invalid picker history format");
+                state.sessions = sessions;
+            } catch (error) {
+                console.warn("[Generic Sidebar] History could not be read; ignoring invalid or unavailable scoped metadata.", error);
+            }
         }
 
         function showActions() {
@@ -915,7 +973,13 @@ v2.0.0  2026-07-22  Replaced hardcoded agent list with Dataverse-backed
 
         function resetAll() {
             state.sessions = [];
-            sessionStorage.removeItem("ai_sessions");
+            if (state.historyKey) {
+                try {
+                    sessionStorage.removeItem(state.historyKey);
+                } catch (error) {
+                    console.warn("[Generic Sidebar] Stored history could not be cleared; in-memory history was reset.", error);
+                }
+            }
             state.lastKey = null;
             renderHistory();
             showActions();
@@ -923,6 +987,8 @@ v2.0.0  2026-07-22  Replaced hardcoded agent list with Dataverse-backed
 
         function triggerAgent(key, button) {
             if (button.classList.contains("dancing")) return;
+            resetFrame();
+            var generation = state.navigationGeneration;
             button.classList.add("dancing");
             var done = false;
 
@@ -930,6 +996,7 @@ v2.0.0  2026-07-22  Replaced hardcoded agent list with Dataverse-backed
                 if (done) return;
                 done = true;
                 button.classList.remove("dancing");
+                if (generation !== state.navigationGeneration) return;
                 saveSession(key);
                 loadAgent(key);
             }
@@ -939,9 +1006,56 @@ v2.0.0  2026-07-22  Replaced hardcoded agent list with Dataverse-backed
         }
 
         function resetFrame() {
+            state.navigationGeneration++;
+            if (state.cancelCanvasNavigation) state.cancelCanvasNavigation();
             var frame = document.getElementById("frame");
             frame.removeAttribute("srcdoc");
             frame.src = "about:blank";
+        }
+
+        function navigateCanvas(request, generation) {
+            if (generation !== state.navigationGeneration) {
+                var cancelled = new Error("Agent selection was superseded");
+                cancelled.code = "SSO_NAVIGATION_CANCELLED";
+                return Promise.reject(cancelled);
+            }
+            if (request.webresourceName !== CANVAS_URL) {
+                return Promise.reject(new Error("Unexpected SSO canvas resource"));
+            }
+            var handoffId = new URLSearchParams(request.data).get("handoffId");
+            if (!/^[a-f0-9]{32}$/.test(handoffId || "")) {
+                return Promise.reject(new Error("Invalid SSO canvas correlation"));
+            }
+            var frame = document.getElementById("frame");
+            var base = state.xrm.Utility.getGlobalContext().getClientUrl().replace(/\/$/, "");
+            var origin = new URL(base).origin;
+            return new Promise(function (resolve, reject) {
+                var timer;
+                function finish(error) {
+                    clearTimeout(timer);
+                    window.removeEventListener("message", receive);
+                    state.cancelCanvasNavigation = null;
+                    if (error) reject(error);
+                    else resolve();
+                }
+                function receive(event) {
+                    if (generation !== state.navigationGeneration || event.origin !== origin ||
+                        event.source !== frame.contentWindow || !event.data ||
+                        event.data.type !== "sidebar-sso-canvas" || event.data.handoffId !== handoffId) return;
+                    if (event.data.status === "ready") finish();
+                    else if (event.data.status === "error") finish(new Error("SSO canvas initialization failed. Verify configuration, identity and approved dependencies."));
+                }
+                state.cancelCanvasNavigation = function () {
+                    var error = new Error("Agent selection was superseded");
+                    error.code = "SSO_NAVIGATION_CANCELLED";
+                    finish(error);
+                };
+                window.addEventListener("message", receive);
+                timer = setTimeout(function () {
+                    finish(new Error("SSO canvas readiness timeout. Verify sidebar_sso_canvas availability, read permissions and network access."));
+                }, 20000);
+                frame.src = base + "/WebResources/" + CANVAS_URL + "?data=" + encodeURIComponent(request.data);
+            });
         }
 
         function hasEmbedCode(agent) {
@@ -992,6 +1106,8 @@ v2.0.0  2026-07-22  Replaced hardcoded agent list with Dataverse-backed
             var agent = state.agentsByKey[key];
             if (!agent) return;
 
+            resetFrame();
+            var generation = state.navigationGeneration;
             state.lastKey = key;
             if (shouldUseDedicatedChatView()) {
                 enterDedicatedChatView(agent.name);
@@ -1013,22 +1129,36 @@ v2.0.0  2026-07-22  Replaced hardcoded agent list with Dataverse-backed
                 return;
             }
 
+            emptyText.textContent = "Signing in...";
+            document.getElementById("emptyState").classList.remove("hidden");
             Promise.resolve().then(function () {
                 if (!window.SidebarSSO || !window.SidebarSSO.handlePaneNavigation) {
                     throw new Error("SSO dependencies are missing. Install sidebar_sso_bootstrap and sidebar_sso_setup.");
                 }
+                return readDataverse("retrieveMultipleRecords", ["webresource",
+                    "?$select=name,webresourcetype&$filter=name eq '" + CANVAS_URL + "'&$top=2"])
+                    .catch(function () {
+                        throw new Error("SSO canvas availability could not be verified (access or transport failure).");
+                    }).then(function (result) {
+                        if (!result.entities || result.entities.length !== 1 ||
+                            result.entities[0].name !== CANVAS_URL || result.entities[0].webresourcetype !== 1) {
+                            throw new Error("Canonical sidebar_sso_canvas is missing or has the wrong type.");
+                        }
+                    });
+            }).then(function () {
+                if (generation !== state.navigationGeneration) return;
                 window.Xrm = state.xrm;
                 var pane = {
+                    isCurrent: function () { return generation === state.navigationGeneration; },
                     navigate: function (request) {
-                        var base = state.xrm.Utility.getGlobalContext().getClientUrl();
-                        document.getElementById("frame").src = base + "/WebResources/" + request.webresourceName +
-                            "?data=" + encodeURIComponent(request.data);
-                        return Promise.resolve();
+                        return navigateCanvas(request, generation);
                     }
                 };
-                resetFrame();
                 return window.SidebarSSO.handlePaneNavigation(state.sidebarConfig.configId, pane, CANVAS_URL, agent);
+            }).then(function () {
+                if (generation === state.navigationGeneration) document.getElementById("emptyState").classList.add("hidden");
             }).catch(function (error) {
+                if (generation !== state.navigationGeneration) return;
                 console.error("[Generic Sidebar] Linked-agent sign-in failed.", error);
                 document.getElementById("emptyState").classList.remove("hidden");
                 emptyText.textContent = "Sign-in failed: " + (error && error.message ? error.message : error);
@@ -1078,6 +1208,7 @@ v2.0.0  2026-07-22  Replaced hardcoded agent list with Dataverse-backed
                     setAgents(agents.map(function (agent, index) {
                         return agent.key ? agent : normalizeAgentRow(agent, index);
                     }));
+                    loadHistory();
                     updateWelcomeText();
                     renderAgentButtons();
                     renderHistory();

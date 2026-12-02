@@ -1,7 +1,7 @@
 {
   "system": {
     "name": "Generic.Sidebar",
-    "version": "2.3.0",
+    "version": "2.3.1",
     "solutionVersion": "1.0.0.12",
     "releaseArtifact": null,
     "candidateArtifact": "GenericSidebar_1_0_0_12.zip",
@@ -13,6 +13,13 @@
       "sidebar_sidebar.js": "2.7.0"
     },
     "enterpriseResourceInventory": "config/enterprise-resources.json",
+    "enterpriseRuntimeVersions": {
+      "sidebar_sso_bootstrap": "2.2.0",
+      "sidebar_sso_setup": "2.3.0",
+      "sidebar_sso_canvas": "2.2.0",
+      "sidebar_sso_config_validator.html": "2.2.0",
+      "vz_AgentSidePanelHTML.html": "2.3.0"
+    },
     "liveAcceptanceVerified": false
   },
   "purpose": {

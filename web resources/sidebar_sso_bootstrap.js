@@ -2,9 +2,9 @@
 =============================================================================
 COMPONENT:    sidebar_sso_bootstrap
 FILE:         web resources\sidebar_sso_bootstrap.js
-VERSION:      2.1.0
+VERSION:      2.2.0
 AUTHOR:       Generic.Sidebar Team
-LAST UPDATED: 2026-10-06
+LAST UPDATED: 2026-12-02
 ENVIRONMENT:  JavaScript (Dynamics 365 Web Resource)
 PORTAL URL:   N/A
 
@@ -32,7 +32,7 @@ FEATURES
 - Silent token acquisition with automatic expiry check
 - Popup fallback for first-time consent
 - Token caching with 60s expiry buffer
-- Timeout handling (5s max per token request)
+- Bounded waits: silent 5s, popup 60s, library/initialization 10s
 - Error logging (console) for diagnostics
 - No hardcoded secrets, URLs, or client IDs
 
@@ -74,12 +74,13 @@ TEST CASES
 ✔ Acquire token silently (existing session)
 ✔ Acquire token with popup (first-time consent)
 ✔ Handle token expiry gracefully
-✔ Timeout if token request exceeds 5s
+✔ Timeout stalled silent, popup, library and initialization operations
 ✔ Log diagnostics to console
 
 -----------------------------------------------------------------------------
 CHANGELOG
 -----------------------------------------------------------------------------
+v2.2.0  2026-12-02  Support MSAL 2.x, bound waits, pin integrity and bind user identity
 v2.1.0  2026-10-06  Key initialized MSAL clients by identity configuration
 v2.0.1  2026-08-13  Fix MSAL initialization instance handling
   * Await PublicClientApplication.initialize() and retain the original client
@@ -92,7 +93,8 @@ NON-NEGOTIABLES (Architecture Contract)
 - Do NOT hardcode client IDs, tenant IDs, or scopes
 - Token cache must respect expiry (60s buffer)
 - All config must come from caller (function parameters)
-- Timeout maximum: 5 seconds per token request
+- Timeout maximum: 5 seconds silent; 60 seconds popup; 10 seconds initialization
+- Never use a cached/returned account without tenant-qualified Dynamics identity binding
 - Token never written to console logs (security)
 =============================================================================
 */
@@ -118,6 +120,22 @@ NON-NEGOTIABLES (Architecture Contract)
   var _msalLibReady = null;
   var _msalInstances = Object.create(null);
 
+  function _withTimeout(operation, milliseconds, message) {
+    var timer;
+    return Promise.race([
+      Promise.resolve().then(operation),
+      new Promise(function (_, reject) {
+        timer = setTimeout(function () { reject(new Error(message)); }, milliseconds);
+      })
+    ]).then(function (value) {
+      clearTimeout(timer);
+      return value;
+    }, function (error) {
+      clearTimeout(timer);
+      throw error;
+    });
+  }
+
   function _loadMsalLibrary() {
     if (_msalLibReady) return _msalLibReady;
 
@@ -129,9 +147,11 @@ NON-NEGOTIABLES (Architecture Contract)
     }
 
     // Attempt CDN load
-    _msalLibReady = new Promise(function (resolve, reject) {
-      var script = document.createElement("script");
+    var script = document.createElement("script");
+    _msalLibReady = _withTimeout(function () { return new Promise(function (resolve, reject) {
       script.src = "https://cdn.jsdelivr.net/npm/@azure/msal-browser@" + MSAL_VERSION + "/lib/msal-browser.min.js";
+      script.integrity = "sha384-OJTwghM0Gh3Zc+gmd6l0lz1pFw9KuHHq0mSEZgmQEKgMnuSWWDb3bU9KzuD7w2hU";
+      script.crossOrigin = "anonymous";
       script.async = true;
 
       script.onload = function () {
@@ -149,6 +169,14 @@ NON-NEGOTIABLES (Architecture Contract)
       };
 
       document.head.appendChild(script);
+    }); }, 10000, "MSAL library load timeout").then(function (library) {
+      script.onload = script.onerror = null;
+      return library;
+    }, function (error) {
+      script.onload = script.onerror = null;
+      script.remove();
+      _msalLibReady = null;
+      throw error;
     });
 
     return _msalLibReady;
@@ -186,7 +214,9 @@ NON-NEGOTIABLES (Architecture Contract)
         }
       });
 
-      return msalInstance.initialize().then(function () {
+      return _withTimeout(function () {
+        return typeof msalInstance.initialize === "function" ? msalInstance.initialize() : undefined;
+      }, 10000, "MSAL initialization timeout").then(function () {
         return msalInstance;
       });
     }).catch(function (e) {
@@ -206,21 +236,18 @@ NON-NEGOTIABLES (Architecture Contract)
   // =========================================================================
 
   function _acquireTokenSilent(msalInstance, scopes, account) {
-    return Promise.race([
-      msalInstance.acquireTokenSilent({
+    return _withTimeout(function () {
+      return msalInstance.acquireTokenSilent({
         scopes: scopes,
         account: account
-      }),
-      new Promise(function (_, reject) {
-        setTimeout(function () { reject(new Error("Silent token request timeout")); }, SILENT_TIMEOUT);
-      })
-    ]);
+      });
+    }, SILENT_TIMEOUT, "Silent token request timeout");
   }
 
   function _acquireTokenPopup(msalInstance, scopes) {
-    return msalInstance.acquireTokenPopup({
-      scopes: scopes
-    });
+    return _withTimeout(function () {
+      return msalInstance.acquireTokenPopup({ scopes: scopes, prompt: "select_account" });
+    }, 60000, "Popup token request timeout");
   }
 
   // =========================================================================
@@ -232,54 +259,41 @@ NON-NEGOTIABLES (Architecture Contract)
       return Promise.reject(new Error("Invalid config: clientId, authority, and scopes are required"));
     }
 
-    log("Token acquisition requested for scopes: " + config.scopes.join(", "));
+    var expected = config.expectedAccount;
+    var guid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+    if (!expected || !guid.test(expected.objectId || "") || !guid.test(expected.tenantId || "") ||
+        config.authority !== "https://login.microsoftonline.com/" + expected.tenantId) {
+      return Promise.reject(new Error("A verified tenant-qualified Dynamics identity is required for SSO"));
+    }
+    function matches(account) {
+      return account && String(account.localAccountId || "").toLowerCase() === expected.objectId.toLowerCase() &&
+        String(account.tenantId || "").toLowerCase() === expected.tenantId.toLowerCase();
+    }
+    function validate(response) {
+      if (!response || !matches(response.account) || !response.accessToken) {
+        throw new Error("SSO response identity does not match the current Dynamics user");
+      }
+      if (response.expiresOn && response.expiresOn.getTime() <= Date.now() + TOKEN_EXPIRY_BUFFER) {
+        throw new Error("SSO response token is expired or near expiry");
+      }
+      return response;
+    }
 
     return _initializeMsal(config).then(function (msalInstance) {
-      var accounts = msalInstance.getAllAccounts();
-      var account = accounts.length > 0 ? accounts[0] : null;
-
-      log("Found " + accounts.length + " account(s)");
-
-      // Attempt silent SSO
-      if (account) {
-        log("Attempting silent token acquisition with existing account");
-        return _acquireTokenSilent(msalInstance, config.scopes, account)
-          .then(function (response) {
-            log("Silent token acquired successfully (expires: " + (response.expiresOn ? response.expiresOn.toLocaleString() : "N/A") + ")");
-            return response.accessToken;
-          })
-          .catch(function (silentError) {
-            warn("Silent acquisition failed: " + (silentError && silentError.message ? silentError.message : silentError));
-            log("Falling back to popup authentication");
-            return _acquireTokenPopup(msalInstance, config.scopes)
-              .then(function (response) {
-                msalInstance.setActiveAccount(response.account);
-                log("Token acquired via popup");
-                return response.accessToken;
-              });
-          });
-      } else {
-        // No account found, try SSO silent first
-        log("No account found; attempting SSO silent");
-        return msalInstance.ssoSilent({
-          scopes: config.scopes
-        })
-          .then(function (response) {
-            msalInstance.setActiveAccount(response.account);
-            log("SSO silent successful");
-            return response.accessToken;
-          })
-          .catch(function (ssoError) {
-            warn("SSO silent failed: " + (ssoError && ssoError.message ? ssoError.message : ssoError));
-            log("Falling back to popup authentication");
-            return _acquireTokenPopup(msalInstance, config.scopes)
-              .then(function (response) {
-                msalInstance.setActiveAccount(response.account);
-                log("Token acquired via popup");
-                return response.accessToken;
-              });
-          });
-      }
+      var accounts = msalInstance.getAllAccounts().filter(matches);
+      if (accounts.length > 1) throw new Error("Ambiguous cached SSO identity");
+      var silent = accounts.length === 1
+        ? _acquireTokenSilent(msalInstance, config.scopes, accounts[0])
+        : _withTimeout(function () {
+          return msalInstance.ssoSilent({ scopes: config.scopes });
+        }, SILENT_TIMEOUT, "Silent SSO request timeout");
+      return silent.then(validate).catch(function () {
+        warn("Silent SSO was unavailable or did not match the current Dynamics user; explicit account selection required");
+        return _acquireTokenPopup(msalInstance, config.scopes).then(validate);
+      }).then(function (response) {
+        msalInstance.setActiveAccount(response.account);
+        return response.accessToken;
+      });
     });
   }
 

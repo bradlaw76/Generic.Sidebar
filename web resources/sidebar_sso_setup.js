@@ -2,9 +2,9 @@
 =============================================================================
 COMPONENT:    sidebar_sso_setup
 FILE:         web resources\sidebar_sso_setup.js
-VERSION:      2.2.0
+VERSION:      2.3.0
 AUTHOR:       Generic.Sidebar Team
-LAST UPDATED: 2026-11-17
+LAST UPDATED: 2026-12-02
 ENVIRONMENT:  JavaScript (Dynamics 365 Web Resource)
 PORTAL URL:   N/A
 
@@ -87,6 +87,8 @@ TEST CASES
 -----------------------------------------------------------------------------
 CHANGELOG
 -----------------------------------------------------------------------------
+v2.3.0  2026-12-02  Require canonical redirect and verified Dynamics-to-Entra identity;
+                    bound Dataverse reads and cancel superseded authentication/handoffs.
 v2.2.0  2026-11-17  H004 validate linked-agent endpoint/scope through shared SSO
 v2.1.0  2026-10-06  Enforce single-resource scopes and one-time in-memory token handoff
 v2.0.1  2026-08-13  Await pane navigation before reporting SSO success
@@ -215,6 +217,21 @@ NON-NEGOTIABLES (Architecture Contract)
   // DATAVERSE CONFIG LOADING
   // =========================================================================
 
+  function _readRecord(table, id, query) {
+    return new Promise(function (resolve, reject) {
+      var timer = setTimeout(function () { reject(new Error("Dataverse SSO read timeout")); }, 10000);
+      Promise.resolve().then(function () {
+        return Xrm.WebApi.retrieveRecord(table, id, query);
+      }).then(function (record) {
+        clearTimeout(timer);
+        resolve(record);
+      }, function (error) {
+        clearTimeout(timer);
+        reject(error);
+      });
+    });
+  }
+
   function _loadConfigFromDataverse(configId) {
     if (!configId) {
       return Promise.reject(new Error("No config ID provided"));
@@ -230,7 +247,7 @@ NON-NEGOTIABLES (Architecture Contract)
       "sidebar_auth_redirect_uri," +
       "sidebar_auth_scopes";
 
-    return Xrm.WebApi.retrieveRecord(
+    return _readRecord(
       "sidebar_genericsidebar",
       configId,
       "?" + select
@@ -287,6 +304,17 @@ NON-NEGOTIABLES (Architecture Contract)
       };
     }
 
+    var expectedRedirect = Xrm.Utility.getGlobalContext().getClientUrl().replace(/\/$/, "") +
+      "/WebResources/sidebar_sso_canvas";
+    if (record.sidebar_auth_redirect_uri !== expectedRedirect ||
+        new URL(expectedRedirect).protocol !== "https:") {
+      return {
+        valid: false,
+        reason: "INVALID_REDIRECT",
+        message: "Redirect URI must exactly match this environment's HTTPS /WebResources/sidebar_sso_canvas URL (no query or fragment)"
+      };
+    }
+
     // Restrict bearer-token exchange to Copilot Studio Direct Line endpoints.
     if (!_isTrustedTokenEndpoint(record.sidebar_auth_token_endpoint)) {
       err("Token endpoint is not an approved Copilot Studio Direct Line endpoint");
@@ -316,7 +344,15 @@ NON-NEGOTIABLES (Architecture Contract)
   // MSAL TOKEN ACQUISITION
   // =========================================================================
 
-  function _acquireToken(config) {
+  function _assertNavigationCurrent(pane) {
+    if (pane && typeof pane.isCurrent === "function" && !pane.isCurrent()) {
+      var cancelled = new Error("SSO selection was superseded");
+      cancelled.code = "SSO_NAVIGATION_CANCELLED";
+      throw cancelled;
+    }
+  }
+
+  function _acquireToken(config, pane) {
     if (typeof window.SidebarSSO === "undefined" || typeof window.SidebarSSO.acquireToken !== "function") {
       return Promise.reject(new Error("SidebarSSO.acquireToken not available; ensure sidebar_sso_bootstrap.js is loaded"));
     }
@@ -326,19 +362,31 @@ NON-NEGOTIABLES (Architecture Contract)
     var msalConfig = {
       clientId: config.sidebar_auth_client_id,
       authority: "https://login.microsoftonline.com/" + config.sidebar_auth_tenant_id,
-      redirectUri: config.sidebar_auth_redirect_uri || window.location.href,
+      redirectUri: config.sidebar_auth_redirect_uri,
       scopes: scopes
     };
 
-    log("Acquiring token for scopes: " + scopes.join(", "));
-
-    return window.SidebarSSO.acquireToken(msalConfig)
+    var userSettings = Xrm.Utility.getGlobalContext().userSettings;
+    var userId = userSettings && String(userSettings.userId || "").replace(/[{}]/g, "");
+    if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(userId || "")) {
+      return Promise.reject(new Error("Current Dynamics user identity is unavailable"));
+    }
+    return _readRecord("systemuser", userId, "?$select=azureactivedirectoryobjectid")
+      .then(function (user) {
+        _assertNavigationCurrent(pane);
+        var objectId = user && user.azureactivedirectoryobjectid;
+        if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(objectId || "")) {
+          throw new Error("Current Dynamics user has no verified Entra object identity");
+        }
+        msalConfig.expectedAccount = { objectId: objectId, tenantId: config.sidebar_auth_tenant_id };
+        return window.SidebarSSO.acquireToken(msalConfig);
+      })
       .then(function (token) {
         log("Token acquired successfully");
         return token;
       })
       .catch(function (e) {
-        err("Token acquisition failed: " + (e && e.message ? e.message : e));
+        if (e.code !== "SSO_NAVIGATION_CANCELLED") err("Token acquisition failed: " + (e && e.message ? e.message : e));
         throw e;
       });
   }
@@ -348,6 +396,7 @@ NON-NEGOTIABLES (Architecture Contract)
   // =========================================================================
 
   function _navigateCanvasWithSSO(pane, canvasWebResourceName, configRecord, userToken) {
+    _assertNavigationCurrent(pane);
     if (!pane || typeof pane.navigate !== "function") {
       return Promise.reject(new Error("Invalid pane object"));
     }
@@ -367,7 +416,7 @@ NON-NEGOTIABLES (Architecture Contract)
       })
       .catch(function (e) {
         _discardTokenHandoff(handoffId);
-        err("Canvas navigation failed: " + (e && e.message ? e.message : e));
+        if (e.code !== "SSO_NAVIGATION_CANCELLED") err("Canvas navigation failed: " + (e && e.message ? e.message : e));
         throw e;
       });
     } catch (e) {
@@ -393,6 +442,7 @@ NON-NEGOTIABLES (Architecture Contract)
 
     return _loadConfigFromDataverse(configId)
       .then(function (record) {
+        _assertNavigationCurrent(pane);
         if (agent) {
           record = Object.assign({}, record, {
             sidebar_auth_token_endpoint: agent.tokenEndpoint
@@ -410,7 +460,7 @@ NON-NEGOTIABLES (Architecture Contract)
         return record;
       })
       .then(function (record) {
-        return _acquireToken(record)
+        return _acquireToken(record, pane)
           .then(function (token) {
             return { token: token, record: record };
           });
@@ -422,6 +472,7 @@ NON-NEGOTIABLES (Architecture Contract)
         log("=== SSO Pane Navigation Completed Successfully ===");
       })
       .catch(function (error) {
+        if (error.code === "SSO_NAVIGATION_CANCELLED") throw error;
         err("=== SSO Pane Navigation Failed ===");
         err("Error: " + (error && error.message ? error.message : error));
         return Promise.reject(error);

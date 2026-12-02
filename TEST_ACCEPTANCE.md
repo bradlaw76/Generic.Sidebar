@@ -1,9 +1,41 @@
 # Generic.Sidebar — Test Acceptance Criteria
 
 **Status:** DRAFT
-**Version:** 1.3.0
+**Version:** 1.4.0
 
-## H004 local evidence - 2026-11-17
+## H004/H007/H008/H009 recovery evidence - 2026-12-02
+
+**Source/package success only; installed Dynamics and authenticated SSO NOT RUN.**
+The adopted H011 full preflight passes **182 cases** (28 engineering, 44 Core/
+package, 110 SSO/picker), ESLint, runtime/schema/skill checks and exact source/
+delivery contracts. Local Windows/Node 22.23.5 results do not replace exact-head
+hosted Node 24 checks.
+
+Executable regressions cover canonical redirects and validator, real MSAL 2.x
+API shape, current Dynamics/Entra identity binding, silent/interactive/library/
+Dataverse/body/readiness bounds, retries and late completions, OAuth middleware
+without bearer activities or suppressed prompts, frame disposal, newest click/
+selection, trusted correlated readiness, parent isolation, unique row routing,
+noncritical scoped history, and preserved static/no-auth behavior. Five offline
+PowerShell/REST-boundary cases cover the existing seeder's explicit targets,
+WhatIf, idempotent exact-parent actions and ambiguity rejection.
+
+The Core solution remains unchanged at 1.0.0.12. The optional six-resource/two-
+schema delivery archive is rebuilt and verified, **not an importable solution**.
+The H011 resource-readback CLI accepts all ten resources from a clearly labeled
+synthetic source snapshot; it does not certify installed resource GUIDs/bytes,
+published/effective layers, permissions, environment recovery or authentication.
+Expected resource/package hashes, owner boundaries and the consolidated native
+read-only authorization request are in
+[runtime recovery evidence](docs/CORE_RUNTIME_RECONCILIATION.md#h004h007h008h009-runtime-recovery---2026-12-02).
+
+H112 shared Core lifecycle/navigation integration and actual customer two-/four-
+panel, static/no-auth and Entra/Copilot acceptance remain owner-gated. Public
+advisory evidence drove Vitest/mocker/coverage 4.1.12 and adm-zip 0.6.1 patches;
+clean locked restores and full preflight pass. Full dependency audit remains
+incomplete; no clean-audit claim. No tenant action, merge or release occurred.
+
+## Historical H004 local evidence - 2026-11-17
 
 Historical checkmarks below are acceptance criteria, **not new hosted evidence**.
 The isolated H004 candidate has 44 passing Core/package cases and 67 passing

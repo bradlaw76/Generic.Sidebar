@@ -1,9 +1,172 @@
 # Generic Sidebar Core Runtime Reconciliation
 
-**Status:** H004 local integration candidate; H009 acceptance pending
+**Status:** H004/H007 runtime recovery candidate; H009 native acceptance pending
 **Target solution:** `GenericSidebar_1_0_0_12.zip` (unpublished)
 **Canonical HTML runtime:** 2.16.0
 **Canonical JavaScript runtime:** 2.7.0
+
+## H004/H007/H008/H009 runtime recovery - 2026-12-02
+
+This continuation consumes H011 PR #32 at exact commit
+`5fd174f05e536953a5503ad53441a081c170b092`, rather than allocating another
+H-number or recreating a framework. Branch `fix/h004-h007-runtime-recovery`
+is isolated and stacked on `engineering/h011-framework-adoption`. Existing
+#23/#24/#25/#26/#31/#32 remain with their current executors; this candidate
+does not merge, rewrite or replace their branches. Original dirty SSO work,
+architecture presentation WIP and existing worktrees remain untouched.
+
+### Actual runtime changes
+
+- Setup and validator require the exact current environment HTTPS redirect
+  `/WebResources/sidebar_sso_canvas`; `.html`, query, fragment, other origin
+  and missing values fail before authentication. The legacy
+  `rwmcs_vzcopilotcanvas` resource is neither recreated nor accepted as a
+  replacement for the canonical logical name.
+- MSAL 2.x does not require the newer `initialize()` method. Library loading
+  and client initialization are bounded at 10s; failed library loads are
+  retryable. Each optional Dataverse read is bounded at 10s, silent requests
+  at 5s, popup at 60s, complete exchange including response JSON at 15s, and
+  picker canvas readiness at 20s. Timers settle/clear; late completion cannot
+  install a token, navigate the selected frame or render disposed chat.
+- Cached and returned accounts must match the configured tenant and current
+  Dynamics user's `systemuser.azureactivedirectoryobjectid`. Missing, denied
+  or ambiguous identity mapping fails closed, not to the first cached account.
+- Picker dispatch uses unique agent-row GUIDs, not editable agent keys.
+  Explicit parent failures never select a different default parent. History
+  is scoped by configuration/user on the current origin; corrupt or denied
+  storage cannot disable static agents or reset. Legacy global history is
+  left untouched rather than silently attributed to another user/config.
+- Selection generation invalidates queued button animations, old reads,
+  authentication continuations and navigation. Canonical webresource name/type
+  inventory precedes auth; unavailable reads are not misreported as absence.
+  Ready requires exact origin, iframe window, handoff and current generation,
+  not `src` assignment or iframe load.
+- The Entra bearer is confined to the approved exchange request header, never
+  a conversation activity or navigation URL. Legitimate OAuth cards and sign-in
+  messages are no longer suppressed. Web Chat 4.18.0 and MSAL Browser 2.38.3
+  use fixed, SHA-384-integrity-checked browser assets, not mutable `/latest/`.
+- The existing optional seeder requires explicit HTTPS environment, exact
+  parent, reviewed allowlisted manifest and already-authorized headers. It
+  does not invoke Azure CLI, invent sample rows or silently enable agents.
+  Ambiguous existing children fail before any write. Only offline mocked REST
+  tests were executed; even `WhatIf` requires separately authorized reads.
+
+Static/no-auth regressions pass without mandatory enterprise dependencies.
+Core opener/renderer, solution source and Core ZIP are unchanged from H011.
+The small local read bounds remain inside each existing resource so static
+initialization does not depend on loading the optional authentication module.
+There is no new runtime resource, scheduler, service or framework fork.
+
+### Executable evidence and package identity
+
+Windows / Node 22.23.5 local evidence:
+`node scripts/engineering/preflight.mjs check` passes **182 cases**:
+28 engineering (including five offline seeder cases), 44 Core/package and
+110 SSO/picker cases, plus existing ESLint, runtime/schema checks, skill pins,
+enterprise source/delivery contract and Core package verifier. New regressions
+were first observed failing against the relevant old behavior, including
+invalid redirects, MSAL 2.x, stalled silent/read/body operations, incorrect
+identity, stale selections and unsafe OAuth middleware. Hosted Node 24 results
+must be read from the exact published head, not inferred from local execution.
+Both existing coverage commands execute after the dependency remediation;
+their instrumented files are not the evaluated HTML/VM runtime, so no runtime
+line-coverage percentage is claimed. Behavioral assertions execute actual source.
+
+The adopted H011 preflight envelope still labels its original H011 workstream
+and owner. Reusing its checks does not claim that owner/lease or mark H011 Done.
+The pinned external adapter's Initialize/Lessons actions also passed in a new
+isolated external state directory; catalog 1.1.4 returned object digest
+`8f9f5d5d71b75fc9249101672cbe4b7833b7e2e9d56a32cd2bd238c89ed70ab2`.
+L006/L007/L008/L009/L015/L031 informed preservation, bounded checks, exact
+checkpoints, owner fences, remote readback and dependent acceptance. QueueNext
+was not invoked; Automation issue #33 remains upstream-owned and nonblocking.
+Existing Spec Kit spec/plan and selected pinned TDD/diagnosis guidance were reused.
+
+| Artifact | SHA-256 | Meaning |
+| --- | --- | --- |
+| `GenericSidebar_1_0_0_12.zip` | `971062A5A8C9A8D5B78BB0B4CF801096C7B695DEEF29D7B385A46FE283237C06` | Unchanged Core; four resource mappings verified |
+| `GenericSidebarEnterpriseResources_1_0_0.zip` | `AD6A4A113C8BBA5B913FE2ED10C3A53A69084BCCBA4C379F4EC4A706EA77A845` | Rebuilt six-resource/two-schema delivery archive; **not an importable solution** |
+
+H009's adopted offline readback CLI was executed over all ten required resources
+using an explicitly labeled **synthetic source snapshot**, not an environment
+export. Result: `offline-only`, `caller-supplied-unverified`; native acceptance,
+effective layers and permissions all `not-run`. The following are expected
+source fingerprints, not observations of installed/published tenant content.
+Text uses the verifier's canonical UTF-8/LF contract; binary bytes are exact.
+
+| Required logical name | Type | Expected SHA-256 |
+| --- | --- | --- |
+| `sidebar_genericsidebarlogo` | 11 | `7d02852f9c3d55d995e0357f39d6f73fb25f3eb13dee94d2fd3ca13e8bd89b44` |
+| `sidebar_sidebar.html` | 1 | `c9b7d8d549098273cd9dd0cddf7ae1cd12e00c07b7ab96a4ba189dac35c5bf75` |
+| `sidebar_sidebar.js` | 3 | `448d6bc0bf693b17bb63926ead643d0ef07707f6d19105faa5f4a15dad298771` |
+| `sidebar_welcome` | 1 | `2d62cc4ed87903b628e92563a1081c2801232d5fdd3107bd957bc633d68a389f` |
+| `sidebar_sso_bootstrap` | 3 | `4f3a607ab68cf03344278c00d04699cd3b9c4cc208fc1e194b5ca7d73026ad8e` |
+| `sidebar_sso_setup` | 3 | `5b2c61ea11475e83a8c49080f965059411863cb49dd12ea415af0792ebda652e` |
+| `sidebar_sso_canvas` | 1 | `1ca0a72a36625aa0941b52d7ab65b4be631052ef26fb77b431eb04d6ef5fb448` |
+| `sidebar_sso_canvas_fallback.html` | 1 | `6de9b10ca5bb0ab8109415924a5f526a0a3b4d873a27d3b7ba7e0d71bb5ef89d` |
+| `sidebar_sso_config_validator.html` | 1 | `a90125c9f63932efe9eb3d9e03a23855f026e5f165ce2a6406e7168af1ef7098` |
+| `vz_AgentSidePanelHTML.html` | 1 | `d19a7d72f62f1d9159f29a4acb0697d21486349149c07daa47ad3ae160d49797` |
+
+Use the existing CLI with a fresh, owner-verified export (preceding hour) and
+explicit expected environment GUID/name:
+
+```powershell
+node scripts/engineering/resource-readback.mjs <snapshot.json> enterprise <environment-guid> <environment-name>
+```
+
+Snapshot shape, freshness checks and provenance limits remain defined by
+`scripts/engineering/resource-readback.mjs`; do not manufacture a fresh timestamp
+for an old export. Core-only mode remains independent of optional resources.
+
+### Preservation and owner-dependent gates
+
+- A complete-history bundle was verified before implementation, SHA-256
+  `018137863427AB3AD73A92B56A6D52F46E17EFCDFBD7420C2D84DF8C169773AF`.
+  Remote `backup/20261202-h004-runtime-baseline` was subsequently pushed and
+  independently read back at exact `5fd174f05e536953a5503ad53441a081c170b092`.
+  It is not claimed to precede every edit. Existing H004 verified remote
+  backup at `32a2681207a8eb4491fe802059fc26bd1ec1fb42` is intact.
+- H112 owns the overlapping shared opener/renderer/navigation increment.
+  Its separate local candidate `81939028e89cc8dcebf01367b1fc76aa7c3aa346`
+  was observed clean; no matching open PR was found at reconciliation.
+  Do not copy its whole files, claim its lifecycle fixes here or merge it
+  without serialized owner integration and fresh combined regressions.
+- Public GitHub advisory queries identified and enabled fixes despite npm audit
+  HTTP400/TLS failures: both Vitest/coverage manifests and resolved mocker now
+  use 4.1.12; `adm-zip` uses 0.6.1. This addresses three Vitest/mocker and eight
+  ZIP advisory ranges documented in [security guidance](../SECURITY_GUIDE.md).
+  Final pins, other direct packages and resolved Vite/Rolldown returned no
+  matches in scoped public queries. Full transitive/bundled-browser audit and
+  private Dependabot enumeration remain **incomplete**, not clean. Normal npm
+  clean locked installs and preflight pass; no TLS/scope/security-setting bypass.
+  Browser asset identity/SRI is not native-CSP clearance.
+- Administrator-authored HTML remains a trusted embedding surface, not a
+  sandbox guarantee. OAuth protocol suitability and actual authenticated bot
+  identity require real acceptance. Rendering/ready signals do not prove SSO.
+
+### Consolidated next-stage authorization request (not executed)
+
+To turn source evidence into a target-specific H009 deployment-readiness plan,
+the owner must designate one nonproduction environment **GUID/name/HTTPS URL**,
+existing approved identity, model-driven app ID, exact parent configuration and
+agent rows, and authorize **only a bounded supported read-only preflight**:
+
+1. Read exact resource GUID/name/type/content plus published/effective layer and
+   solution membership; identify bindings, missing canonical dependencies and
+   drift without recreating the legacy canvas or changing bindings.
+2. Read relevant schema, effective permissions and the approved current user's
+   Dynamics-to-Entra mapping; verify existing registration/redirect/consent
+   configuration by approved read-only evidence. Do not acquire another identity.
+3. Verify current recovery point/export identity, retention and restore owner.
+   November recovery exports are historical/expired, not usable authorization.
+4. Produce sanitized, independently attributable readback and a resource-GUID,
+   hash-, layer- and environment-exact proposed change/rollback plan. Keep tokens,
+   personal identity values and tenant content out of public GitHub receipts.
+
+This request does **not** authorize writes, schema execution, import, deployment,
+Entra changes, seeding, merge or release. Those require a later explicit approval
+of the exact plan. Native two-/four-panel/static/no-auth and authenticated SSO
+acceptance also remain NOT RUN; no native access was attempted in this increment.
 
 ## H004 selective reconciliation
 
