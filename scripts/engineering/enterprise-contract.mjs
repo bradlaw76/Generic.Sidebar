@@ -2,7 +2,7 @@
 =============================================================================
 COMPONENT:    Enterprise Dependency and Delivery Contract
 FILE:         scripts/engineering/enterprise-contract.mjs
-VERSION:      1.0.0
+VERSION:      1.1.0
 AUTHOR:       Generic.Sidebar Team
 LAST UPDATED: 2026-12-02
 ENVIRONMENT:  Node.js
@@ -13,7 +13,8 @@ PREREQUISITES: Existing adm-zip dependency; no additional packages.
 SECURITY MODEL: Read-only local files; no schema execution or tenant access.
 KNOWN LIMITATIONS: Literal reference forms only; no live SSO certification.
 TEST CASES:   tests/engineering/enterprise-contract.test.mjs
-CHANGELOG:    v1.0.0 2026-12-02 H011 fail-closed enterprise contract.
+CHANGELOG:    v1.1.0 2026-12-02 H011-R2 inspect Core consumers and real attributes.
+              v1.0.0 2026-12-02 H011 fail-closed enterprise contract.
 NON-NEGOTIABLES: Never execute schema sources or trust a bundle's own hashes.
 =============================================================================
 */
@@ -22,9 +23,14 @@ import { Buffer } from "node:buffer";
 import { readFileSync, realpathSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import AdmZip from "adm-zip";
+import { JSDOM } from "jsdom";
 
 export function fingerprint(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
+}
+
+export function canonicalTextBytes(content) {
+  return Buffer.from(content.toString("utf8").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n"));
 }
 
 function sourceBytes(root, source) {
@@ -40,20 +46,28 @@ function sourceBytes(root, source) {
   if (actual === ".." || actual.startsWith(`..${sep}`) || isAbsolute(actual)) {
     throw new Error(`Resolved source outside repository: ${source}`);
   }
-  return Buffer.from(readFileSync(path, "utf8").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n"));
+  return canonicalTextBytes(readFileSync(path));
 }
 
-function localReferences(content) {
+function localReferences(content, { html = false, core = false } = {}) {
   const references = [];
-  for (const match of content.matchAll(/<script\b[^>]*\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s"'=<>`]+))/gi)) {
-    const source = match[1] ?? match[2] ?? match[3];
-    if (!/^https:\/\//i.test(source)) references.push(source);
+  if (html) {
+    const dom = new JSDOM(content);
+    for (const script of dom.window.document.querySelectorAll("script[src]")) {
+      const source = script.getAttribute("src");
+      if (!/^https:\/\//i.test(source)) references.push(source);
+    }
+    dom.window.close();
   }
   for (const match of content.matchAll(/\b(?:CANVAS_URL|SSO_FAILURE_RESOURCE)\s*=\s*["']([^"']+)["']/g)) {
     references.push(match[1]);
   }
-  for (const match of content.matchAll(/\bhandlePaneNavigation\([^)]*,\s*["']([^"']+)["']\s*\)/g)) {
+  for (const match of content.matchAll(/\bhandlePaneNavigation\s*\(\s*[^,]*,\s*[^,]*,\s*["']([^"']+)["']/g)) {
     references.push(match[1]);
+  }
+  for (const match of content.matchAll(/\bloadScript\s*\(\s*["']([^"']+)["']/g)) references.push(match[1]);
+  if (core) {
+    for (const match of content.matchAll(/\/WebResources\/([A-Za-z0-9_.-]+)/g)) references.push(match[1]);
   }
   return references.map(reference => reference.replace(/^\/WebResources\//i, "").split(/[?#]/)[0]);
 }
@@ -76,8 +90,14 @@ export function verifyEnterpriseContract(root, inventory, bundlePath) {
       bytes: sourceBytes(root, resource.source)
     };
   });
-  for (const file of files) {
-    for (const reference of localReferences(file.bytes.toString("utf8"))) {
+  const consumers = [
+    ...files,
+    ...["web resources/sidebar_sidebar.js", "web resources/sidebar_sidebar.html"].map(source => ({
+      Source: source, Type: source.endsWith(".html") ? 1 : 3, bytes: sourceBytes(root, source), core: true
+    }))
+  ];
+  for (const file of consumers) {
+    for (const reference of localReferences(file.bytes.toString("utf8"), { html: file.Type === 1, core: file.core })) {
       if (!names.has(reference.toLowerCase())) {
         throw new Error(`Unmapped enterprise dependency ${reference} in ${file.Source}`);
       }

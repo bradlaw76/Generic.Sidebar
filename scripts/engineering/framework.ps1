@@ -2,7 +2,7 @@
 =============================================================================
 COMPONENT:    Pinned External Framework Adapter
 FILE:         scripts/engineering/framework.ps1
-VERSION:      1.0.0
+VERSION:      1.0.1
 AUTHOR:       Generic.Sidebar Team
 LAST UPDATED: 2026-12-02
 ENVIRONMENT:  PowerShell 7 | Git | Python 3.11+
@@ -14,7 +14,8 @@ SECURITY MODEL: No tenant, services, worker, remote execution, or ownership clai
 KNOWN LIMITATIONS: QueueNext writes external reports; arbitrary task import is
 not supported upstream. The pinned runtime is a prerelease, not production-ready.
 TEST CASES:   Initialize/Lessons exercised against isolated H011 state.
-CHANGELOG:    v1.0.0 2026-12-02 H011 exact-revision external runtime integration.
+CHANGELOG:    v1.0.1 2026-12-02 H011-R2 isolate Python cache reads and bound calls.
+              v1.0.0 2026-12-02 H011 exact-revision external runtime integration.
 NON-NEGOTIABLES: Never reclaim a writer, install packages, or synchronize source.
 =============================================================================
 #>
@@ -43,8 +44,7 @@ if ($LASTEXITCODE -ne 0 -or $changes) { throw "Framework checkout must be clean,
 $catalog = Join-Path $runtime "demo_builder\resources\lessons.json"
 $catalogBytes = [Text.Encoding]::UTF8.GetBytes([IO.File]::ReadAllText($catalog).Replace("`r`n", "`n"))
 $catalogHash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($catalogBytes))
-if ($catalogHash -ine
-    "1ea6ce47bb5694567f6f7ef7e6d2c0e48d3166198e429850790e018e7e9464de") {
+if ($pin.lessonCatalogSha256 -notmatch '^[a-f0-9]{64}$' -or $catalogHash -ine $pin.lessonCatalogSha256) {
     throw "Pinned lesson catalog bytes mismatch."
 }
 if ($Action -eq "Initialize" -and (Test-Path -LiteralPath $state)) {
@@ -76,5 +76,37 @@ else:
                 "demo_builder", "task", "next", "--workspace", str(state)]
     runpy.run_module("demo_builder", run_name="__main__")
 '@
-& python -I -B -c $entrypoint $runtime $state $Action $root
-if ($LASTEXITCODE -ne 0) { throw "Framework $Action failed with exit code $LASTEXITCODE. Do not retry unchanged." }
+$cache = Join-Path ([IO.Path]::GetTempPath()) ("gsb-h011-python-" + [Guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $cache -ErrorAction Stop | Out-Null
+try {
+    $process = [Diagnostics.Process]::new()
+    try {
+        $process.StartInfo.FileName = "python"
+        $process.StartInfo.UseShellExecute = $false
+        $process.StartInfo.RedirectStandardOutput = $true
+        $process.StartInfo.RedirectStandardError = $true
+        foreach ($argument in @("-I", "-B", "-X", "utf8", "-X", "pycache_prefix=$cache",
+                                "-c", $entrypoint, $runtime, $state, $Action, $root)) {
+            $process.StartInfo.ArgumentList.Add($argument)
+        }
+        if (-not $process.Start()) { throw "Could not start the reviewed framework interpreter." }
+        $stdout = $process.StandardOutput.ReadToEndAsync()
+        $stderr = $process.StandardError.ReadToEndAsync()
+        if (-not $process.WaitForExit(60000)) {
+            $process.Kill($true)
+            $process.WaitForExit()
+            throw "Framework $Action exceeded 60 seconds. Do not retry unchanged."
+        }
+        $output = $stdout.GetAwaiter().GetResult()
+        $diagnostic = $stderr.GetAwaiter().GetResult()
+        if ($output) { Write-Output $output.TrimEnd() }
+        if ($diagnostic) { [Console]::Error.Write($diagnostic) }
+        if ($process.ExitCode -ne 0) {
+            throw "Framework $Action failed with exit code $($process.ExitCode). Do not retry unchanged."
+        }
+    }
+    finally { $process.Dispose() }
+}
+finally {
+    Remove-Item -LiteralPath $cache -Recurse -Force -ErrorAction Stop
+}

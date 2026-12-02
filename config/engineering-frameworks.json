@@ -22,6 +22,7 @@
       "repository": "bradlaw76/Power-Platform-vs-code-starter-automation-pipeline",
       "revision": "c677bfd9e5cbbb88baab582e4edd068b0b6979c7",
       "version": "0.2.2rc1",
+      "lessonCatalogSha256": "1ea6ce47bb5694567f6f7ef7e6d2c0e48d3166198e429850790e018e7e9464de",
       "mode": "isolated-local-preview",
       "reason": "Merged prerelease, not production certification. External checkout only; no service, worker, remote execution or tenant."
     },

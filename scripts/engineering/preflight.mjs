@@ -2,7 +2,7 @@
 =============================================================================
 COMPONENT:    Repository Engineering Preflight
 FILE:         scripts/engineering/preflight.mjs
-VERSION:      1.0.1
+VERSION:      1.1.0
 AUTHOR:       Generic.Sidebar Team
 LAST UPDATED: 2026-12-02
 ENVIRONMENT:  Node.js 22+ | Git | PowerShell 7
@@ -13,13 +13,14 @@ PREREQUISITES: npm ci --ignore-scripts; npm --prefix tests ci --ignore-scripts.
 SECURITY MODEL: Fixed local commands, inherited identity; no auth token reads.
 KNOWN LIMITATIONS: Not a wizard installation or Dynamics acceptance runner.
 TEST CASES:   Node engineering tests plus existing Core and SSO suites.
-CHANGELOG:    v1.0.1 2026-12-02 Bound commands and budget cold PowerShell tests.
+CHANGELOG:    v1.1.0 2026-12-02 H011-R2 include every engineering regression.
+              v1.0.1 2026-12-02 Bound commands and budget cold PowerShell tests.
               v1.0.0 2026-12-02 H011 reproducible acceptance entrypoint.
 NON-NEGOTIABLES: Stop on first failure; never retry unchanged failures.
 =============================================================================
 */
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { verifyEnterpriseContract } from "./enterprise-contract.mjs";
@@ -81,7 +82,11 @@ if (action === "check") {
   const run = (executable, args, cwd = root) => execFileSync(executable, args, {
     cwd, stdio: "inherit", timeout: 180_000
   });
-  run(process.execPath, ["--test", "tests/engineering/enterprise-contract.test.mjs"]);
+  const engineeringTests = readdirSync(resolve(root, "tests/engineering"))
+    .filter(name => name.endsWith(".test.mjs")).sort()
+    .map(name => resolve(root, "tests/engineering", name));
+  if (!engineeringTests.length) throw new Error("No engineering regression tests found.");
+  run(process.execPath, ["--test", ...engineeringTests]);
   report.validation.engineering = "passed";
   run(process.execPath, ["scripts/validate-runtime.mjs"]);
   // Package integration cases start cold PowerShell processes on hosted runners.

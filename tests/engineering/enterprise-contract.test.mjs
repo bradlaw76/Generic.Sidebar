@@ -2,7 +2,7 @@
 =============================================================================
 COMPONENT:    Enterprise Dependency and Fingerprint Regressions
 FILE:         tests/engineering/enterprise-contract.test.mjs
-VERSION:      1.0.0
+VERSION:      1.1.0
 AUTHOR:       Generic.Sidebar Team
 LAST UPDATED: 2026-12-02
 ENVIRONMENT:  Node.js built-in test runner
@@ -13,7 +13,8 @@ PREREQUISITES: npm ci --ignore-scripts at repository root.
 SECURITY MODEL: No network, credentials, or deployment.
 KNOWN LIMITATIONS: Source and bundle verification is not native SSO acceptance.
 TEST CASES:   Missing/legacy canvas, static embed, drift, tampered hashes, paths.
-CHANGELOG:    v1.0.0 2026-12-02 H011 regression-first enterprise verification.
+CHANGELOG:    v1.1.0 2026-12-02 H011-R2 Core edges and executable attribute cases.
+              v1.0.0 2026-12-02 H011 regression-first enterprise verification.
 NON-NEGOTIABLES: Never present local checks as installed-environment acceptance.
 =============================================================================
 */
@@ -46,6 +47,8 @@ function fixture() {
     schemaProvisioningSources: ["schema.ps1"]
   };
   const sources = {
+    "web resources/sidebar_sidebar.js": "const SSO_FAILURE_RESOURCE = 'sidebar_sso_canvas';",
+    "web resources/sidebar_sidebar.html": "<html>Core without required enterprise packaging</html>",
     "resources/picker.html": "<script defer src='sidebar_sso_bootstrap'></script><script>var CANVAS_URL = 'sidebar_sso_canvas';</script>",
     "resources/canvas.html": "<html>SSO canvas</html>\r\n",
     "resources/bootstrap.js": "const enabled = true;\n",
@@ -103,6 +106,27 @@ test("rejects a missing script referenced with valid unquoted HTML syntax", () =
   assert.throws(() => verifyEnterpriseContract(root, inventory), /Unmapped.*missing_bootstrap/);
 });
 
+test("does not mistake data-src for the executable script src attribute", () => {
+  const { root, inventory } = fixture();
+  writeFileSync(join(root, "resources/picker.html"),
+    '<script defer src="missing_bootstrap" data-src="picker.html"></script>');
+  assert.throws(() => verifyEnterpriseContract(root, inventory), /Unmapped.*missing_bootstrap/);
+});
+
+test("checks the canvas argument when handlePaneNavigation includes an agent override", () => {
+  const { root, inventory } = fixture();
+  writeFileSync(join(root, "resources/picker.html"),
+    "handlePaneNavigation(configId, pane, 'rwmcs_vzcopilotcanvas', agent);");
+  assert.throws(() => verifyEnterpriseContract(root, inventory), /Unmapped.*rwmcs_vzcopilotcanvas/);
+});
+
+test("checks Core consumers even when renamed optional bundle entries are self-consistent", () => {
+  const { root, inventory, bundle } = fixture();
+  inventory.resources[1].name = "renamed_canvas";
+  writeFileSync(join(root, "resources/picker.html"), "<html>Picker</html>");
+  assert.throws(() => verifyEnterpriseContract(root, inventory, bundle()), /Unmapped.*sidebar_sso_canvas/);
+});
+
 test("rejects the downstream legacy canvas instead of treating a static embed as SSO proof", () => {
   const { root, inventory } = fixture();
   writeFileSync(join(root, "resources/picker.html"), "var CANVAS_URL = '/WebResources/rwmcs_vzcopilotcanvas';");
@@ -112,6 +136,7 @@ test("rejects the downstream legacy canvas instead of treating a static embed as
 test("permits static HTTPS embedding without requiring optional SSO resources", () => {
   const { root, inventory } = fixture();
   inventory.resources = [inventory.resources[0]];
+  writeFileSync(join(root, "web resources/sidebar_sidebar.js"), "// Core with no optional references");
   writeFileSync(join(root, "resources/picker.html"), "<iframe src='https://example.test/static'></iframe>");
   assert.equal(verifyEnterpriseContract(root, inventory).resources.length, 1);
 });

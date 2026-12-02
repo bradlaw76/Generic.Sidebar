@@ -19,6 +19,12 @@ increment extends the existing Spec Kit projection, not mature runtime specs.
 6. Existing owners/workstreams and dirty work survive. Tenant acceptance,
    arbitrary task registration and full wizard adoption remain explicitly
    incomplete where prerequisites are unavailable.
+7. R2 review bypasses (Core reference edges, real HTML attributes, fourth
+   navigation argument and ignored Python bytecode) have failing-before/fixed
+   regressions. Offline H009 readback binds environment/freshness/source bytes,
+   never substitutes a legacy canvas alias and never certifies live acceptance.
+8. Real-source product tests retain unauthenticated multi-agent static
+   embedding and independent Core operation when optional SSO is unavailable.
 
 ## Scope and evidence
 

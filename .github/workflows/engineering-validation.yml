@@ -26,6 +26,10 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             tests/package-lock.json
+      - name: Set up supported Python for the pinned-runtime adapter regression
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.11"
       - name: Restore existing locked dependencies without lifecycle scripts
         run: |
           npm ci --ignore-scripts

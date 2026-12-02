@@ -233,3 +233,100 @@ Remaining:
 Next authorized action: review this bounded increment, reconcile upstream task
 intake with the active framework writer, and let H007/H009 owners resume the
 existing dependency/acceptance sequence. Do not allocate a competing SSO item.
+
+## R2 continuation — 2026-12-02, 13:46 Eastern
+
+Same H011 branch/assignment; reviewed baseline
+`7bde7a24515b9811f425212a8e591d1ae49f0498`. A separate read-only reviewer
+found three actionable issues; focused reproductions failed before repair:
+
+1. Core consumers were not scanned, so consistently renaming an optional
+   fallback could pass. The gate now inspects the actual Core opener/renderer
+   references against the optional inventory **without adding SSO to Core**.
+2. Regex attribute extraction confused `data-src` with `src`, and missed a
+   literal canvas with a fourth agent argument. Existing jsdom now parses actual
+   script attributes without executing them; the correct canvas argument and
+   literal Core script-loader references are checked. Both bypasses reject.
+3. `python -I -B` still reads ignored bytecode. The adapter now creates a fresh
+   external cache prefix, disables cache writes, and bounds the interpreter to
+   60 seconds. A synthetic clean Git runtime with timestamp/size-valid substituted
+   `.pyc` raised `UNREVIEWED_BYTECODE` before the repair and executes verified
+   source afterwards. Actual upstream lesson retrieval also still passes.
+   The lesson file digest moved into the existing revision lock; no pin changed.
+
+Preflight now discovers all engineering test files, not only its original file.
+CI explicitly selects Python 3.11 for the adapter regression alongside Node24.
+Local results: **23 engineering + 44 Core/package + 70 SSO/product = 137 pass**,
+plus lint, runtime/schema checks and unchanged package/source verification.
+Hosted results and final immutable SHA are recorded in the PR checkpoint.
+
+### Product execution without conflicting runtime writes
+
+- H004/H007/H008: three real-source picker/opener tests protect Core operation
+  when optional scripts cannot load, two-agent raw-HTML static selection with
+  shared SSO removed, and the same selection when optional SSO schema is absent.
+  No authentication client may be constructed on these static routes.
+- H007/H009: [offline readback verifier](../scripts/engineering/resource-readback.mjs)
+  compares a supplied export to the intended Core/enterprise source. It rejects
+  the legacy alias in place of `sidebar_sso_canvas`, wrong environment, evidence
+  older than one hour/future-dated, duplicate identities, wrong resource types,
+  malformed base64 and stale resource bytes. Text uses the same canonical
+  UTF-8/LF helper as bundle verification; binaries remain exact bytes.
+- Readback output contains logical names/hashes, not resource content or
+  environment identity. It explicitly reports caller-supplied **unverified
+  provenance**, permissions/effective-layer/native acceptance **not run**.
+  Do not equate this evidence check with current installed state.
+
+```powershell
+# Only consume an already-authorized export; this command never contacts a tenant.
+node scripts/engineering/resource-readback.mjs `
+  'C:\PrivateEvidence\resource-readback.json' enterprise `
+  '<independently-verified-environment-guid>' '<expected-environment-name>'
+```
+
+Snapshot shape: `schemaVersion: 1`, `environment: { id, name }`,
+`observedAt` (UTC ISO timestamp), and `resources` (array of exported Dataverse
+`{ name, webresourcetype, content }` records, where `content` is base64).
+`core` mode requires only the four committed Core resources; `enterprise`
+requires those plus the six canonical optional resources. It does not execute
+schema scripts, fetch an export, install anything, authorize deployment or
+attest an export's provenance. Keep actual readbacks/private content out of Git.
+No actual environment export was supplied or collected in R2; the CLI and
+negative cases were executed only with synthetic local evidence.
+
+### Latest upstream reconciliation and custody
+
+At R2 review, Starter main remains
+`f75f0d726103873e4d08839ce394492d96bf3728`; open Starter23 remains
+`8b49579da4ecead9a874ca3e891553edc6e89669`. Automation main remains
+`c677bfd9e5cbbb88baab582e4edd068b0b6979c7` (rc1); open rc2 PR31 remains
+`a51c380cbac215282d30ee4df4e9e2fa71d9d6ce`. Mobile PR32 advanced to
+`f865990ea20ef5e9d808b1d3f091fa43be691522`, still unmerged preview.
+No published stable releases or new portable licensing were verified.
+
+Actual rc2 changes concern verifier-root coverage and runtime-bookkeeping
+fingerprints, not arbitrary task registration. `init` still creates zero
+tasks; worker `--task-id` selects existing assessed IDs. Neither the worker nor
+`tasks.reconcile` establishes a verified consumer task-registration contract.
+No unsafe direct tasks.json writes, competing queue or automatic RC upgrade.
+The existing upstream owners were asked for a supported interface in
+[issue33](https://github.com/bradlaw76/Power-Platform-vs-code-starter-automation-pipeline/issues/33#issuecomment-7354931712).
+The selected pinned framework therefore remains unchanged.
+
+The existing H004/H007 directives and H112 shared-surface handoff were
+acknowledged on PR31 before product tests. No shared opener/renderer, picker,
+SSO validator/setup, solution, existing test helpers or owner branches were
+edited. Existing redirect-extension mismatch and picker race/readability
+findings remain with their current H004/H007 owners, not silently closed.
+H112 local candidate remains `81939028e89cc8dcebf01367b1fc76aa7c3aa346`;
+H010 PR30 remains `d9f675b02512ee9ee5102abee61e331017780bf1`. Neither was
+cherry-picked, overwritten, merged or deployed.
+
+Applied the same task-scoped shared lessons and selected test/diagnosis skills:
+reproductions first, minimal fixes, real-source static behavior checks, explicit
+offline-versus-native evidence and preserved ownership. Reusable cache-read and
+dependency-edge findings are sent through existing upstream issue33 rather than
+a second catalog. R2 baseline bundle is verified; SHA256
+`F45086D3E0ECE6CA9E79ACDC09597E2FE6F2B169E09C4BA92316D743E3F5E02B`.
+Full H011 remains incomplete at the upstream task-intake/native authorization
+boundaries; independent repository implementation did not stop at that blocker.

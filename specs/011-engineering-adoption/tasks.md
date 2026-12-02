@@ -7,6 +7,11 @@
 - [x] Retain and execute 44 Core plus 67 SSO cases and lint.
 - [x] Exercise upstream initialization and pinned lesson retrieval externally.
 - [x] Emit sanitized status and preview mobile envelope without a service.
+- [x] R2 independent exact-head review; reproduce/fix three actionable findings.
+- [x] R2 real-source optional-auth/static multi-agent and Core regression checks.
+- [x] R2 offline H009 resource-readback CLI and negative evidence regressions.
+- [x] R2 latest rc1/rc2 reconciliation and existing-owner issue33 coordination;
+      no newer supported arbitrary task-registration interface verified.
 - [ ] Full Wizard installation/certification: starter-specific bootstrap and
       absent portable source licensing; no blind installation.
 - [ ] Sustained arbitrary Sidebar command queue: no verified upstream task
