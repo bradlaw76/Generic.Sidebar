@@ -4,6 +4,10 @@
 Repository increment implemented; **the full H011 assignment is not Done**.
 No tenant operation, merge, release, environment authentication or deployment
 was attempted. No native Dynamics acceptance is claimed.
+Draft: [Generic.Sidebar PR32](https://github.com/bradlaw76/Generic.Sidebar/pull/32).
+Implementation checkpoint: `5d1998d109691952daef8d34c2c9a4e7fa0ba5d7`.
+Shared capability/lesson review:
+[Automation issue33](https://github.com/bradlaw76/Power-Platform-vs-code-starter-automation-pipeline/issues/33).
 
 ## Delivered and reproducible
 
@@ -109,6 +113,8 @@ Only Matt Pocock **v1.3.2**, commit
 `fe3b143d813e0d9f0b22531e4e4c5f239745d643`.
 MIT notice retained in [third-party license](../THIRD_PARTY_NOTICES/matt-pocock-skills-LICENSE).
 No npm/plugin installer, shell helper, or conditional skill dependency was run.
+Preflight checks all five Git blob pins with canonical LF normalization, so
+Git's Windows checkout conversion is not mistaken for an upstream update.
 
 | Installed discovery path | Upstream Git blob |
 |---|---|

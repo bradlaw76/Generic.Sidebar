@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "bradlaw76/Generic.Sidebar",
+  "pullRequest": 32,
   "baseline": "32a2681207a8eb4491fe802059fc26bd1ec1fb42",
   "skillBlobs": [
     { "path": ".github/skills/diagnosing-bugs/SKILL.md", "gitBlob": "d039541ddd1c46e6ddbd662fe99d49b686fc5e12" },
