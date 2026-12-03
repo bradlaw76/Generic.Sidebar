@@ -2,17 +2,19 @@
 =============================================================================
 COMPONENT:    sidebar_sso_canvas
 FILE:         web resources/sidebar_sso_canvas.html
-VERSION:      2.1.0
+VERSION:      2.2.0
 AUTHOR:       Generic.Sidebar Team
-LAST UPDATED: 2026-10-06
+LAST UPDATED: 2026-12-02
 ENVIRONMENT:  HTML5 (Dynamics 365 Web Resource / Copilot Studio Embed)
 
 -----------------------------------------------------------------------------
 OVERVIEW
 -----------------------------------------------------------------------------
-Copilot Studio canvas with OAuth card suppression middleware.
+Copilot Studio canvas with a header-only delegated-token exchange.
 Claims a one-time user-token handoff from its parent, exchanges for a Direct Line token,
 and renders Web Chat.
+CHANGELOG: v2.2.0 2026-12-02 Header-only bearer, pinned Web Chat, bounded exchange,
+           correlated readiness and navigation disposal; preserve OAuth prompts.
 =============================================================================
 -->
 
@@ -97,7 +99,9 @@ and renders Web Chat.
       opacity: 0.8;
     }
   </style>
-  <script src="https://cdn.botframework.com/botframework-webchat/latest/webchat.js"></script>
+  <script src="https://cdn.botframework.com/botframework-webchat/4.18.0/webchat.js"
+    integrity="sha384-YCF4860lf811lnrrIBL4pfZ+UqiNit+8lXEhSY3R+dSc+C1rg6UnEQR5avdOTbj0"
+    crossorigin="anonymous"></script>
 </head>
 <body>
   <div id="webchat" role="main"></div>
@@ -184,6 +188,17 @@ and renders Web Chat.
         message.appendChild(detail);
       }
       div.appendChild(message);
+      notifyParent("error");
+    }
+
+    function notifyParent(status) {
+      if (HANDOFF_ID && window.parent && typeof window.parent.postMessage === "function") {
+        window.parent.postMessage({
+          type: "sidebar-sso-canvas",
+          handoffId: HANDOFF_ID,
+          status: status
+        }, window.location.origin);
+      }
     }
 
     // ===================================================================
@@ -201,6 +216,12 @@ and renders Web Chat.
       return;
     }
 
+    if (!window.WebChat || typeof window.WebChat.createDirectLine !== "function" ||
+        typeof window.WebChat.createStore !== "function" || typeof window.WebChat.renderWebChat !== "function") {
+      showError("Dependency Error", "Approved Web Chat library is unavailable. Verify CDN access, integrity and CSP.");
+      return;
+    }
+
     try {
       if (!window.parent || !window.parent.SidebarSSO ||
           typeof window.parent.SidebarSSO.consumeTokenHandoff !== "function") {
@@ -212,8 +233,9 @@ and renders Web Chat.
       return;
     }
 
-    var TOKEN_ENDPOINT = tokenHandoff.tokenEndpoint;
-    var USER_TOKEN = tokenHandoff.userToken;
+    var TOKEN_ENDPOINT = tokenHandoff && tokenHandoff.tokenEndpoint;
+    var USER_TOKEN = tokenHandoff && tokenHandoff.userToken;
+    tokenHandoff = null;
 
     if (!TOKEN_ENDPOINT || !USER_TOKEN) {
       showError("Authentication Error", "SSO token handoff was incomplete");
@@ -229,101 +251,63 @@ and renders Web Chat.
     // EXCHANGE USER TOKEN FOR DIRECT LINE TOKEN
     // ===================================================================
 
-    fetch(TOKEN_ENDPOINT, {
-      method: "GET",
-      redirect: "error",
-      headers: { "Authorization": "Bearer " + USER_TOKEN }
-    })
-    .then(function (response) {
-      if (!response.ok) {
-        throw new Error("Token endpoint returned status " + response.status);
-      }
-      return response.json();
-    })
+    var controller = new AbortController();
+    var disposed = false;
+    var directLine;
+    var exchangeTimer;
+    var cancelExchange;
+    window.addEventListener("pagehide", function () {
+      disposed = true;
+      controller.abort();
+      cancelExchange(new Error("Canvas navigation cancelled"));
+      clearTimeout(exchangeTimer);
+      if (directLine && typeof directLine.end === "function") directLine.end();
+    }, { once: true });
+
+    Promise.race([
+      Promise.resolve().then(function () {
+        return fetch(TOKEN_ENDPOINT, {
+          method: "GET",
+          redirect: "error",
+          signal: controller.signal,
+          headers: { "Authorization": "Bearer " + USER_TOKEN }
+        });
+      }).then(function (response) {
+        if (!response.ok) throw new Error("Token endpoint returned status " + response.status);
+        return response.json();
+      }),
+      new Promise(function (_, reject) {
+        cancelExchange = reject;
+        exchangeTimer = setTimeout(function () {
+          reject(new Error("Direct Line token exchange timeout"));
+          controller.abort();
+        }, 15000);
+      })
+    ])
     .then(function (data) {
+      clearTimeout(exchangeTimer);
+      USER_TOKEN = null;
+      if (disposed) return;
       if (!data || !data.token) {
         throw new Error("Token endpoint returned no Direct Line token");
       }
 
       // Create Direct Line connection
-      var directLine = window.WebChat.createDirectLine({ token: data.token });
+      directLine = window.WebChat.createDirectLine({ token: data.token });
 
       // ===================================================================
-      // MIDDLEWARE: OAuth Card Suppression + Loop Guard
+      // MIDDLEWARE: Start the conversation without forwarding the Entra bearer
       // ===================================================================
-      // This middleware:
-      //   1. Proactively sends the user's token as tokens/response on connect
-      //   2. Sends startConversation to wake the bot (not just sign-in topic)
-      //   3. Suppresses "I'll need you to sign in" preamble text
-      //   4. Silently fulfills OAuth sign-in cards (max 2 silent attempts, then render real card)
-      // ===================================================================
-
       var store = window.WebChat.createStore({}, function (ref) {
         var dispatch = ref.dispatch;
-        var MAX_SILENT_AUTH = 2;
-        var silentAuthCount = 0;
 
         return function (next) {
           return function (action) {
-            // On Direct Line connect: proactively send token + start conversation
             if (action.type === "DIRECT_LINE/CONNECT_FULFILLED") {
-              silentAuthCount = 0;
-              try {
-                dispatch({
-                  type: "WEB_CHAT/SEND_EVENT",
-                  payload: { name: "tokens/response", value: { token: USER_TOKEN } }
-                });
-                dispatch({
-                  type: "WEB_CHAT/SEND_EVENT",
-                  payload: { name: "startConversation", value: { type: "user" } }
-                });
-              } catch (e) { console.warn("[canvas] Initial event dispatch failed", e); }
-            }
-
-            // On incoming activity: suppress preamble + fulfill OAuth cards
-            if (action.type === "DIRECT_LINE/INCOMING_ACTIVITY") {
-              var activity = action.payload && action.payload.activity;
-
-              // Suppress "I'll need you to sign in" preamble
-              var isPreamble = activity &&
-                activity.from && activity.from.role === "bot" &&
-                activity.type === "message" &&
-                (!activity.attachments || activity.attachments.length === 0) &&
-                typeof activity.text === "string" &&
-                /\bsign[- ]?in\b/i.test(activity.text);
-
-              if (isPreamble) {
-                console.log("[canvas] Suppressing sign-in preamble");
-                return; // Swallow the message so user never sees it
-              }
-
-              // Silently fulfill OAuth cards
-              var hasOAuthCard = activity &&
-                activity.from && activity.from.role === "bot" &&
-                activity.attachments && activity.attachments.some(function (att) {
-                  return att && att.contentType === "application/vnd.microsoft.card.oauth";
-                });
-
-              if (hasOAuthCard) {
-                if (silentAuthCount >= MAX_SILENT_AUTH) {
-                  // Loop guard: too many silent attempts, render the real card
-                  console.warn("[canvas] Silent auth cap reached (" + MAX_SILENT_AUTH + "); rendering OAuth card");
-                  return next(action);
-                }
-
-                silentAuthCount++;
-                console.log("[canvas] Silently fulfilling OAuth card (attempt " + silentAuthCount + "/" + MAX_SILENT_AUTH + ")");
-
-                try {
-                  dispatch({
-                    type: "WEB_CHAT/SEND_EVENT",
-                    payload: { name: "tokens/response", value: { token: USER_TOKEN } }
-                  });
-                  return; // Swallow the card so user never sees it
-                } catch (e) {
-                  console.error("[canvas] Failed to fulfill OAuth card", e);
-                }
-              }
+              dispatch({
+                type: "WEB_CHAT/SEND_EVENT",
+                payload: { name: "startConversation", value: { type: "user" } }
+              });
             }
 
             return next(action);
@@ -344,8 +328,13 @@ and renders Web Chat.
 
       document.getElementById("webchat").style.display = "block";
       document.getElementById("statusMessage")?.remove();
+      notifyParent("ready");
     })
     .catch(function (error) {
+      clearTimeout(exchangeTimer);
+      USER_TOKEN = null;
+      if (disposed) return;
+      if (directLine && typeof directLine.end === "function") directLine.end();
       var detail = error && error.message ? error.message : String(error);
       console.error("[canvas] Initialization failed", error);
       showError("Failed to Start Copilot Studio", detail);

@@ -1,8 +1,10 @@
 import { vi } from "vitest";
-import { SYNTHETIC_CLIENT_URL, SYNTHETIC_CONFIG_ID } from "../fixtures/sidebar-configs.js";
+import { SYNTHETIC_CLIENT_URL, SYNTHETIC_CONFIG_ID, SYNTHETIC_MSAL_ACCOUNT } from "../fixtures/sidebar-configs.js";
 
 export function createPaneMock() {
   return {
+    alwaysRender: true,
+    select: vi.fn(),
     navigate: vi.fn().mockResolvedValue(undefined),
     setTitle: vi.fn().mockResolvedValue(undefined),
     setVisible: vi.fn().mockResolvedValue(undefined),
@@ -31,12 +33,16 @@ export function createXrmMock(options = {}) {
 
   const retrieveRecord = vi.fn(async (entityName, id, query) => {
     if (options.retrieveRecord) return options.retrieveRecord(entityName, id, query);
+    if (entityName === "systemuser") return { azureactivedirectoryobjectid: SYNTHETIC_MSAL_ACCOUNT.localAccountId };
     return configRecord;
   });
 
   const xrm = {
     Utility: {
-      getGlobalContext: vi.fn(() => ({ getClientUrl: () => SYNTHETIC_CLIENT_URL })),
+      getGlobalContext: vi.fn(() => ({
+        getClientUrl: () => SYNTHETIC_CLIENT_URL,
+        userSettings: { userId: "66666666-6666-4666-8666-666666666666" },
+      })),
     },
     WebApi: { retrieveRecord, retrieveMultipleRecords },
     App: {

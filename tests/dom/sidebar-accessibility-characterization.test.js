@@ -36,7 +36,7 @@ describe("sidebar accessibility baseline characterization", () => {
     const frames = [...result.document.querySelectorAll("#panelContainer iframe")];
     expect(frames).toHaveLength(2);
     expect(frames.every((frame) => !frame.hasAttribute("title"))).toBe(true);
-    expect(result.document.querySelector("#popoutBtn").getAttribute("aria-label")).toBeNull();
+    expect(result.document.querySelector("#popoutBtn").getAttribute("aria-label")).toBe("Open panel in new window");
     expect(result.document.querySelector("#zoomToggle").getAttribute("aria-label")).toBeNull();
     expect(result.document.querySelector("#popoutBtn").getAttribute("title")).toBe("Open in new window");
     expect(result.document.querySelector("#zoomToggle").textContent).toContain("Fit");

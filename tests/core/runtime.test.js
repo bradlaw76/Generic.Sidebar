@@ -2,9 +2,9 @@
 =============================================================================
 COMPONENT:    Core Runtime Acceptance Tests
 FILE:         tests/core/runtime.test.js
-VERSION:      1.7.0
+VERSION:      1.8.0
 AUTHOR:       Generic.Sidebar Team
-LAST UPDATED: 2026-11-17
+LAST UPDATED: 2026-12-03
 ENVIRONMENT:  Node.js | Vitest | jsdom
 
 OVERVIEW
@@ -14,6 +14,7 @@ capabilities defined in docs/CORE_RUNTIME_RECONCILIATION.md.
 
 CHANGELOG
 -----------------------------------------------------------------------------
+v1.8.0  2026-12-03  H009 characterize preserved contextual host and mixed panel navigation
 v1.7.0  2026-11-17  H004 inspect real Core queries and reject hostile theme values
 v1.6.0  2026-11-17  H008 cover sparse panels and legacy two-panel state
 v1.5.0  2026-09-05  Verify fallback and configured automatic zoom widths
@@ -154,6 +155,62 @@ describe("Generic Sidebar Core runtime reconciliation", () => {
     expect(window.document.querySelectorAll(".tab")).toHaveLength(4);
     expect(window.document.querySelectorAll(".panel-frame")).toHaveLength(4);
     dom.window.close();
+  });
+
+  it("H009 preserves the existing contextual research webresource beside linked agents without loading SSO", () => {
+    const { dom, window, runtime } = createHtmlRuntime();
+    try {
+      const record = panelRecord(4, {
+        sidebar_agentmenutab: 100000001,
+        sidebar_title4: "Contextual Research",
+        sidebar_embedcode4: "webresource:ssacc_/ssa/h111/ssa_research_hub.html"
+      });
+      const before = structuredClone(record);
+      const result = runtime.renderRuntime(record, "11111111-1111-4111-8111-111111111111", { count: 4 });
+      const researchFrame = result.iframes[3];
+      expect(result.panels[0].title).toBe("Primary");
+      expect(result.iframes[0].src).toBe("https://contoso.crm.dynamics.com/WebResources/vz_AgentSidePanelHTML.html?configId=11111111-1111-4111-8111-111111111111&v=2.2.0");
+      expect(researchFrame.src).toBe("https://contoso.crm.dynamics.com/WebResources/ssacc_/ssa/h111/ssa_research_hub.html");
+      window.document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "4", altKey: true }));
+      expect(researchFrame.style.display).toBe("block");
+      window.document.querySelectorAll(".tab")[0].click();
+      window.document.querySelectorAll(".tab")[3].click();
+      expect(result.iframes[3]).toBe(researchFrame);
+      expect(researchFrame.style.display).toBe("block");
+      expect(window.parent.Xrm.WebApi.retrieveRecord).not.toHaveBeenCalled();
+      expect(window.document.querySelector('script[src*="sso"]')).toBeNull();
+      expect(record).toEqual(before);
+    } finally {
+      dom.window.close();
+    }
+  });
+
+  it("H009 retains a static panel and contextual frame when returning from a no-auth URL popout", () => {
+    const { dom, window, runtime } = createHtmlRuntime();
+    try {
+      const popup = { closed: false, close: vi.fn(), focus: vi.fn() };
+      const open = vi.spyOn(window, "open").mockReturnValue(popup);
+      const result = runtime.renderRuntime(panelRecord(3, {
+        sidebar_embedcode: "<p>Existing static guidance</p>",
+        sidebar_embedcode2: "https://example.com/no-auth-agent",
+        sidebar_embedcode3: "webresource:ssacc_/ssa/h111/ssa_research_hub.html"
+      }), "config-mixed-demo");
+      const frames = [...result.iframes];
+      result.setActivePanel(1);
+      runtime.popOutPanel();
+      expect(open).toHaveBeenCalledWith("https://example.com/no-auth-agent", "SidebarPopout", expect.any(String));
+      expect(window.document.getElementById("popoutPlaceholder").classList.contains("active")).toBe(true);
+      window.document.querySelectorAll(".tab")[2].click();
+      expect(popup.close).toHaveBeenCalledOnce();
+      expect(window.document.getElementById("popoutPlaceholder").classList.contains("active")).toBe(false);
+      expect(frames[2].style.display).toBe("block");
+      window.document.querySelectorAll(".tab")[0].click();
+      expect(frames[0].srcdoc).toContain("Existing static guidance");
+      expect(result.iframes.every((frame, index) => frame === frames[index])).toBe(true);
+      expect(window.parent.Xrm.WebApi.retrieveRecord).not.toHaveBeenCalled();
+    } finally {
+      dom.window.close();
+    }
   });
 
   it.each([

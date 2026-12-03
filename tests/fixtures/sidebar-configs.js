@@ -1,5 +1,10 @@
 export const SYNTHETIC_CONFIG_ID = "11111111-1111-4111-8111-111111111111";
 export const SYNTHETIC_CLIENT_URL = "https://contoso.crm.dynamics.com";
+export const SYNTHETIC_MSAL_ACCOUNT = {
+  username: "synthetic@example.test",
+  localAccountId: "55555555-5555-4555-8555-555555555555",
+  tenantId: "33333333-3333-4333-8333-333333333333",
+};
 
 export function createSidebarConfig(overrides = {}) {
   return {

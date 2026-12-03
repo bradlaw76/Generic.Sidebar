@@ -2,9 +2,9 @@
 =============================================================================
 COMPONENT:    Core Package Verifier Regression Tests
 FILE:         tests/core/package-verifier.test.js
-VERSION:      1.2.0
+VERSION:      1.3.1
 AUTHOR:       Generic.Sidebar Team
-LAST UPDATED: 2026-11-17
+LAST UPDATED: 2026-12-03
 ENVIRONMENT:  Node.js | Vitest | PowerShell | ZIP
 
 OVERVIEW
@@ -13,6 +13,8 @@ Verifies normalized text comparison and exact binary package comparison.
 
 CHANGELOG
 -----------------------------------------------------------------------------
+v1.3.1  2026-12-03  Accept PowerShell diagnostic line wrapping on Ubuntu
+v1.3.0  2026-12-03  H009 distinguish package parity from strict Core-only composition
 v1.2.0  2026-11-17  H008 verify Core v12 and complete separate enterprise delivery
 v1.1.0  2026-09-05  Added exact binary equivalence and corruption coverage
 v1.0.0  2026-09-05  Added normalized line-ending and content-drift coverage
@@ -66,10 +68,11 @@ function createPackage(name, transformText = (content) => content, transformBina
   return output;
 }
 
-function verifyPackage(packagePath) {
-  return spawnSync("pwsh", ["-NoProfile", "-File", verifier, "-PackagePath", packagePath], {
+function verifyPackage(packagePath, ...options) {
+  return spawnSync("pwsh", ["-NoProfile", "-File", verifier, "-PackagePath", packagePath, ...options], {
     cwd: root,
-    encoding: "utf8"
+    encoding: "utf8",
+    timeout: 30_000
   });
 }
 
@@ -78,6 +81,60 @@ afterAll(() => {
 });
 
 describe("Core package verifier", () => {
+  it("H009 refuses to certify the existing broad package as a Core-only deployment", () => {
+    const result = verifyPackage(sourcePackage, "-RequireCoreOnly");
+    expect(result.status).not.toBe(0);
+    expect(`${result.stdout}\n${result.stderr}`).toContain("Core-only composition rejected:");
+    expect(`${result.stdout}\n${result.stderr}`).toContain("incident");
+  });
+
+  it("H009 checks collateral in archive and XML even when roots claim only Core resources", () => {
+    const makeFixture = (name, mutate = () => {}) => {
+      const archive = new AdmZip(sourcePackage);
+      for (const entry of archive.getEntries()) {
+        if (!["solution.xml", "customizations.xml", "[Content_Types].xml"].includes(entry.entryName) &&
+            !mappings.some((mapping) => mapping.entryName === entry.entryName)) archive.deleteFile(entry.entryName);
+      }
+      const solution = archive.readAsText("solution.xml").replace(
+        /<RootComponents>[\s\S]*?<\/RootComponents>/,
+        '<RootComponents><RootComponent type="61" schemaName="sidebar_sidebar.html" behavior="0" /></RootComponents>'
+      );
+      archive.updateFile("solution.xml", Buffer.from(solution));
+      archive.updateFile("customizations.xml", Buffer.from(
+        "<ImportExportXml><Entities/><WebResources/><Languages/></ImportExportXml>"
+      ));
+      mutate(archive);
+      const path = join(temporaryRoot, name);
+      archive.writeZip(path);
+      return path;
+    };
+    const composed = verifyPackage(makeFixture("composition-only-fixture.zip"), "-RequireCoreOnly");
+    expect(composed.status, composed.stderr).toBe(0);
+    const report = JSON.parse(composed.stdout);
+    expect(report.CoreOnlyComposition).toBe("passed-explicit-allowlist");
+    expect(report.DeploymentAuthorized).toBe(false);
+    expect(report.HtmlIsolationAcceptance).toBe("not-assessed-C06-remains-gated");
+
+    for (const section of ["Workflows", "AppModules", "connectionreferences"]) {
+      const path = makeFixture(`${section}-collateral.zip`, (archive) => {
+        archive.updateFile("customizations.xml", Buffer.from(
+          `<ImportExportXml><Entities/><${section}><component/></${section}></ImportExportXml>`
+        ));
+      });
+      const result = verifyPackage(path, "-RequireCoreOnly");
+      expect(result.status).not.toBe(0);
+      expect(`${result.stdout}\n${result.stderr}`).toContain("customizations section");
+      expect(`${result.stdout}\n${result.stderr}`).toContain(section);
+    }
+    const unrelatedFile = makeFixture("extra-flow-file.zip", (archive) =>
+      archive.addFile("Workflows/unlisted-flow.json", Buffer.from("{}"))
+    );
+    const result = verifyPackage(unrelatedFile, "-RequireCoreOnly");
+    expect(result.status).not.toBe(0);
+    expect(`${result.stdout}\n${result.stderr}`).toContain("archive entry");
+    expect(`${result.stdout}\n${result.stderr}`).toContain("Workflows/unlisted-flow.json");
+  }, 30_000);
+
   it("H007 builds the complete optional delivery inventory without adding it to Core", () => {
     const inventory = JSON.parse(readFileSync(resolve(root, "config/enterprise-resources.json"), "utf8"));
     const output = join(temporaryRoot, "enterprise-resources.zip");

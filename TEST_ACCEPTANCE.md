@@ -1,9 +1,139 @@
 # Generic.Sidebar — Test Acceptance Criteria
 
 **Status:** DRAFT
-**Version:** 1.3.0
+**Version:** 1.7.0
 
-## H004 local evidence - 2026-11-17
+## H009 final rehearsal preparation - 2026-12-03
+
+[Presenter card and recovery request](docs/H009_PREDEMO_REHEARSAL.md) separate
+fresh source-custody checks from unrun live scenarios. All198 prior tests remain;
+full adopted preflight **200 PASS** (28 engineering +48 Core/package +124
+SSO/renderer/picker). Two new tests exercise the existing package CLI's opt-in
+strict Core-only composition rejection and disguised XML/file collateral.
+Default parity is preserved. Neither composition nor parity certifies C06
+browser isolation, dependencies, native import, restore or deployment authority.
+The unchanged actual package correctly fails strict mode at Incident root.
+Exact installed17-resource archive and all51 original acquisition checksums
+verified; H112 `candidate/` bytes and public-patch/private-base reconstruction
+match installed. No repeated inventory or tenant action.
+Rehearsal **NOT RUN**: shared browser sign-in, no explicitly available presenter.
+H112 explicit freeze acknowledgement still missing after existing session error.
+Trial backup unsupported per Microsoft; separate export/second-copy request
+supersedes earlier conditional native-backup request.
+
+## H009 protected operational baseline - 2026-12-03
+
+[Contact Center baseline, exact comparison and demo checklist](docs/H009_OPERATIONAL_BASELINE.md)
+supersede CRM9 as the development reference. Current authenticated read-only
+inventory passed identity/hash/schema checks, not interactive acceptance.
+The installed Core matches H112's prior deployment and H111 Hub matches owner
+custody. PR33 is a separate candidate, not an automatic upgrade.
+
+All 196 existing regression cases are retained. Two added characterization
+cases exercise the real public renderer with H111 `webresource:` content beside
+the linked picker and static/no-auth/contextual retained frames through
+tab/popout recovery. Local mocks are not installed agent or SSO acceptance.
+Existing slot titles remain configured values, not synthesized picker labels.
+
+Full adopted H011 preflight passes **198 cases** (28 engineering, 46 Core/package,
+124 SSO/renderer/picker), lint/schema/skill pins and source/package parity.
+All 17 public operational fingerprints were independently checked against the
+actual private capture; both delivery archive hashes are unchanged.
+
+Current Sidebar opening/panels/static/no-auth/Payment Research/Case-Contact
+navigation/tab/popout/menu/link/record-switching scenarios remain **not tested
+now or owner-dependent**: supplied browser is at sign-in and no active presenter
+was interrupted. Historical native passes are separately dated in the checklist.
+Scoped freeze through Dec 11 inclusive; no native change/new backup/deployment
+or replay authorization. CRM9 requests below are historical and suspended.
+
+## H009 authenticated inventory - 2026-12-03
+
+Bounded authenticated reads of exact environment
+`be1878e4-0b53-e7ab-89df-87688979ac97` are complete. Actual installed bytes
+failed the unchanged H011 verifier in both modes: four Core mismatches, six
+optional resources absent. Ten required Core columns are also missing.
+[Native inventory and the conditional deployment request](docs/H009_NATIVE_READINESS.md)
+record the friendly-name discrepancy, resource-ID reconciliation and missing
+verified native recovery point. Source 5097 retains 196 passing cases and
+exact-head hosted evidence; no runtime/package/dependency changes were made.
+**Installed interaction, intended-user permissions and authenticated SSO
+acceptance remain NOT RUN.** The read-only request below is historical; no
+deployment, schema change, record write, merge or release was authorized.
+
+## Consolidated H112 integration evidence - 2026-12-02
+
+The same draft #33 continues `66b7fbc` and H011 #32, selectively consuming
+H112 `8193902` without changing that owner branch or SSA. Full adopted
+preflight passes **196 cases**: 28 engineering, 44 Core/package and 124
+SSO/renderer/picker. All 182 prior cases are retained, with 14 new cases for
+supported retained-pane selection/one-time repair, overlapping record opens,
+single-flight pane creation, superseded authentication, Core read/script-load
+timeout and retry, renderer no-refresh Retry, stale read rejection, popout/tab
+boundaries, exit cleanup, browser-cache restoration and native-event preservation.
+No new axe violation is accepted: the action row is inside the sidebar landmark.
+
+Local Chromium fixture clicks/hit tests at 360/500/550px verified wrapping
+four-panel tabs, separated actions, tab switching during mocked popout, retained
+iframe identity, static links/buttons and simulated outer-host menu/link access.
+This is **not installed Dynamics, downstream H111 UAT or authenticated SSO**.
+Exact-head Windows/Ubuntu hosted validation is recorded on #33.
+
+The rebuilt, unreleased Core 1.0.0.12 archive is
+`C1A5E0EC64A5CF36D664B7DECBE31428A2D4EC6897CD6B6B5DDB9B37EA8CFA79`;
+all four source/solution/package resource mappings pass. Optional delivery
+archive `AD6A4A113C8BBA5B913FE2ED10C3A53A69084BCCBA4C379F4EC4A706EA77A845`
+is unchanged, still not an importable solution. Ten-resource readback was rerun
+on explicitly synthetic integration bytes; native/layers/permissions NOT RUN.
+
+The fresh 251-version advisory review still has one active critical cross-spawn
+finding and one withdrawn picomatch record. Upstream patched 7.1.2 and compatible
+parent releases are verified, but the configured registry cannot supply them.
+No registry bypass or waiver. H112 owner acknowledgement/adoption and the bounded
+[sandbox read-only authorization request](docs/CORE_RUNTIME_RECONCILIATION.md#consolidated-next-stage-authorization-request-not-executed)
+remain gates. No native operation, merge, deployment or release occurred.
+
+## Historical optional-runtime recovery evidence at 66b7fbc - 2026-12-02
+
+The unchanged-Core/H112-not-integrated statements in this subsection describe
+that earlier checkpoint, not the current combined candidate above.
+
+**Source/package success only; installed Dynamics and authenticated SSO NOT RUN.**
+The adopted H011 full preflight passes **182 cases** (28 engineering, 44 Core/
+package, 110 SSO/picker), ESLint, runtime/schema/skill checks and exact source/
+delivery contracts. Local Windows/Node 22.23.5 results do not replace exact-head
+hosted Node 24 checks.
+
+Executable regressions cover canonical redirects and validator, real MSAL 2.x
+API shape, current Dynamics/Entra identity binding, silent/interactive/library/
+Dataverse/body/readiness bounds, retries and late completions, OAuth middleware
+without bearer activities or suppressed prompts, frame disposal, newest click/
+selection, trusted correlated readiness, parent isolation, unique row routing,
+noncritical scoped history, and preserved static/no-auth behavior. Five offline
+PowerShell/REST-boundary cases cover the existing seeder's explicit targets,
+WhatIf, idempotent exact-parent actions and ambiguity rejection.
+
+The Core solution remains unchanged at 1.0.0.12. The optional six-resource/two-
+schema delivery archive is rebuilt and verified, **not an importable solution**.
+The H011 resource-readback CLI accepts all ten resources from a clearly labeled
+synthetic source snapshot; it does not certify installed resource GUIDs/bytes,
+published/effective layers, permissions, environment recovery or authentication.
+Expected resource/package hashes, owner boundaries and the consolidated native
+read-only authorization request are in
+[runtime recovery evidence](docs/CORE_RUNTIME_RECONCILIATION.md#h004h007h008h009-runtime-recovery---2026-12-02).
+
+H112 shared Core lifecycle/navigation integration and actual customer two-/four-
+panel, static/no-auth and Entra/Copilot acceptance remain owner-gated. Public
+advisory evidence drove Vitest/mocker/coverage 4.1.12 and adm-zip 0.6.1 patches;
+clean locked restores and full preflight pass. Full dependency audit remains
+incomplete; no clean-audit claim. No tenant action, merge or release occurred.
+Complete public lock-inventory follow-through additionally patched supported
+ESLint/glob/brace/HTTP/WebSocket transitives. The final 251-version recheck
+retains critical cross-spawn GHSA-ghv9-86vm-4v8m pending a supported available
+patch; a separate picomatch match is withdrawn. This is a declared release gate,
+not waived by passing tests or current non-use of optional ESLint spawn paths.
+
+## Historical H004 local evidence - 2026-11-17
 
 Historical checkmarks below are acceptance criteria, **not new hosted evidence**.
 The isolated H004 candidate has 44 passing Core/package cases and 67 passing

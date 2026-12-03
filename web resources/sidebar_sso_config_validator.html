@@ -2,9 +2,9 @@
 =============================================================================
 COMPONENT:    sidebar_sso_config_validator
 FILE:         web resources/sidebar_sso_config_validator.html
-VERSION:      2.1.0
+VERSION:      2.2.0
 AUTHOR:       Generic.Sidebar Team
-LAST UPDATED: 2026-10-06
+LAST UPDATED: 2026-12-02
 ENVIRONMENT:  HTML5 (Dynamics 365 Web Resource / Admin Tool)
 
 -----------------------------------------------------------------------------
@@ -13,6 +13,7 @@ OVERVIEW
 Admin local-format validation tool for SSO configuration.
 Validates supplied Client ID, Tenant ID, API Scope, Token Endpoint, and Redirect URI.
 It does not authenticate, read Dataverse, or call token endpoints.
+CHANGELOG: v2.2.0 2026-12-02 Require the exact canonical same-origin redirect.
 =============================================================================
 -->
 
@@ -276,8 +277,8 @@ It does not authenticate, read Dataverse, or call token endpoints.
 
       <div class="form-group">
         <label for="redirectUri">Redirect URI</label>
-        <input type="text" id="redirectUri" placeholder="https://yourorg.crm9.dynamics.com/WebResources/sidebar_sso_canvas.html" />
-        <p class="help-text">Usually: https://yourorg.crm9.dynamics.com/WebResources/sidebar_sso_canvas.html</p>
+        <input type="text" id="redirectUri" placeholder="https://yourorg.crm9.dynamics.com/WebResources/sidebar_sso_canvas" required />
+        <p class="help-text">Register this environment's exact HTTPS /WebResources/sidebar_sso_canvas URL. Run this validator from that environment; local file validation cannot verify its origin.</p>
       </div>
 
       <div class="form-group">
@@ -395,10 +396,11 @@ It does not authenticate, read Dataverse, or call token endpoints.
       } else {
         try {
           const parsedRedirect = new URL(redirectUri);
-          if (parsedRedirect.protocol === "https:" && /\/WebResources\/sidebar_sso_canvas\.html$/i.test(parsedRedirect.pathname)) {
+          const expectedRedirect = window.location.origin + "/WebResources/sidebar_sso_canvas";
+          if (window.location.protocol === "https:" && parsedRedirect.protocol === "https:" && redirectUri === expectedRedirect) {
           checks.push({ pass: true, message: "Redirect URI is valid Dynamics 365 web resource URL" });
           } else {
-            checks.push({ pass: false, message: "Redirect URI must use HTTPS and end with /WebResources/sidebar_sso_canvas.html" });
+            checks.push({ pass: false, message: "Redirect URI must exactly match this environment's HTTPS /WebResources/sidebar_sso_canvas URL (no query or fragment)" });
             allPassed = false;
           }
         } catch {

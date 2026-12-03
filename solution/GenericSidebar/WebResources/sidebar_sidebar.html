@@ -2,9 +2,9 @@
 =============================================================================
 COMPONENT:    sidebar_sidebar
 FILE:         web resources\sidebar_sidebar.html
-VERSION:      2.16.0
+VERSION:      2.17.0
 AUTHOR:       Generic.Sidebar Team
-LAST UPDATED: 2026-11-17
+LAST UPDATED: 2026-12-02
 ENVIRONMENT:  HTML | JavaScript
 PORTAL URL:   N/A
 
@@ -65,6 +65,10 @@ TEST CASES
 -----------------------------------------------------------------------------
 CHANGELOG
 -----------------------------------------------------------------------------
+v2.17.0  2026-12-02  Integrate H112 panel-action and retained-navigation boundaries
+  * Keep wrapping tabs separate from panel controls and popout placeholders
+  * Bound reads, reject stale contexts and retain a Retry control after errors
+  * Dispose owned popups, frames and polling on exit; recover from browser cache
 v2.16.0  2026-11-17  H004 reconcile Core panels with optional linked-agent tabs
   * Preserve Core sizing, retention, persistence and legacy title fallback
   * Reject invalid theme colors before host or serialized document insertion
@@ -87,7 +91,7 @@ NON-NEGOTIABLES (Architecture Contract)
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sidebar v2.16.0 - Reconciled Core Runtime</title>
+  <title>Sidebar v2.17.0 - Integrated Core Runtime</title>
 
   <style>
     :root {
@@ -131,6 +135,7 @@ NON-NEGOTIABLES (Architecture Contract)
     /* Layout Host */
     #host {
       flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -161,6 +166,7 @@ NON-NEGOTIABLES (Architecture Contract)
     /* Tabs */
     .tabs {
       display: flex;
+      flex-wrap: wrap;
       align-items: flex-end;
       padding: 4px 8px 0 8px;
       background: #f3f2f1;
@@ -195,10 +201,6 @@ NON-NEGOTIABLES (Architecture Contract)
 
     /* Zoom Button */
     .zoom-btn {
-      position: absolute;
-      top: 4px;
-      right: 8px;
-      z-index: 25;
       background: transparent;
       border: 1px solid #edebe9;
       border-radius: 4px;
@@ -218,10 +220,6 @@ NON-NEGOTIABLES (Architecture Contract)
 
     /* Pop-out Button - now more visible */
     .popout-btn {
-      position: absolute;
-      top: 4px;
-      right: 60px;
-      z-index: 25;
       background: #f3f2f1;
       border: 1px solid #edebe9;
       border-radius: 4px;
@@ -292,6 +290,7 @@ NON-NEGOTIABLES (Architecture Contract)
     /* Panel Container */
     .panel-container {
       flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -554,10 +553,23 @@ NON-NEGOTIABLES (Architecture Contract)
     return null;
   }
 
+  function readDataverse(method, args) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error("Dataverse Core read timeout")), 10000);
+      Promise.resolve().then(() => parent.Xrm.WebApi[method](...args)).then(result => {
+        clearTimeout(timer);
+        resolve(result);
+      }, error => {
+        clearTimeout(timer);
+        reject(error);
+      });
+    });
+  }
+
   async function getLinkedAgentSummary(configId) {
     const query = "?$select=sidebar_genericsidebaragentid" +
       `&$filter=_sidebar_genericsidebarid_value eq ${configId} and sidebar_isactive eq true and statecode eq 0`;
-    const result = await parent.Xrm.WebApi.retrieveMultipleRecords("sidebar_genericsidebaragent", query);
+    const result = await readDataverse("retrieveMultipleRecords", ["sidebar_genericsidebaragent", query]);
     return { count: result.entities.length };
   }
 
@@ -695,26 +707,42 @@ NON-NEGOTIABLES (Architecture Contract)
     }
   }
 
-  setInterval(checkPopoutWindow, 1000);
+  let popoutPoll = setInterval(checkPopoutWindow, 1000);
+
+  function clearPanels() {
+    restoreEmbeddedContent();
+    currentPopoutUrl = null;
+    currentPopoutPanelIndex = null;
+    document.removeEventListener("keydown", window.__sidebarTabHotkeyHandler);
+    window.__sidebarTabHotkeyHandler = null;
+    document.getElementById("tabRow").replaceChildren();
+    document.getElementById("tabRow").style.display = "none";
+    document.getElementById("instBand").style.display = "none";
+    document.getElementById("zoomToggle").style.display = "none";
+    document.getElementById("popoutBtn").style.display = "none";
+    const container = document.getElementById("panelContainer");
+    container.replaceChildren(document.getElementById("popoutPlaceholder"));
+    return container;
+  }
 
   function renderPlaceholder(message) {
-    const host = document.getElementById("host");
-    host.replaceChildren();
+    const host = clearPanels();
     const placeholder = document.createElement("div");
     placeholder.className = "placeholder";
     placeholder.textContent = message;
     host.appendChild(placeholder);
+    return placeholder;
   }
 
   function renderError(error) {
-    const host = document.getElementById("host");
-    const instBand = document.getElementById("instBand");
-    instBand.style.display = "none";
-    host.replaceChildren();
-    const errorElement = document.createElement("div");
+    const errorElement = renderPlaceholder(`Could not load configuration. ${error?.message || "Unknown error."}`);
     errorElement.className = "error";
-    errorElement.textContent = `Could not load configuration. ${error?.message || "Unknown error."}`;
-    host.appendChild(errorElement);
+    errorElement.setAttribute("role", "alert");
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.textContent = "Retry";
+    retry.addEventListener("click", loadConfigAndRender);
+    errorElement.appendChild(retry);
   }
 
   function saveActivePanel(configId, index) {
@@ -779,6 +807,7 @@ NON-NEGOTIABLES (Architecture Contract)
   }
 
   function renderRuntime(rec, configId, linkedAgents) {
+    clearPanels();
     const panels = buildPanels(rec, configId, linkedAgents);
     if (!panels.length) {
       renderPlaceholder("No panels configured.");
@@ -795,7 +824,7 @@ NON-NEGOTIABLES (Architecture Contract)
     const tabRow = document.getElementById("tabRow");
 
     const iframes = panels.map((panel, index) => createPanelFrame(panel, rec, configId, index, colors));
-    panelContainer.replaceChildren(...iframes.filter(Boolean));
+    panelContainer.replaceChildren(...iframes.filter(Boolean), document.getElementById("popoutPlaceholder"));
     tabRow.replaceChildren();
     tabRow.style.display = panels.length > 1 ? "flex" : "none";
 
@@ -867,7 +896,13 @@ NON-NEGOTIABLES (Architecture Contract)
     return { panels, iframes, setActivePanel };
   }
 
+  let renderGeneration = 0;
+  let disposed = false;
+
   async function loadConfigAndRender() {
+    if (disposed) return;
+    const generation = ++renderGeneration;
+    const isCurrent = () => generation === renderGeneration;
     const { configId } = getParams();
     const panelContainer = document.getElementById("panelContainer");
 
@@ -896,19 +931,21 @@ NON-NEGOTIABLES (Architecture Contract)
 
       let rec;
       try {
-        rec = await parent.Xrm.WebApi.retrieveRecord(TABLE, configId, select + ",sidebar_agentmenutab");
+        rec = await readDataverse("retrieveRecord", [TABLE, configId, select + ",sidebar_agentmenutab"]);
       } catch (error) {
+        if (!isCurrent()) return;
         if (!/sidebar_agentmenutab/i.test(error?.message || "") ||
             !/could not find|does not exist|not found|undeclared/i.test(error.message)) throw error;
         console.warn("Optional Agent Menu Tab column is not installed; loading Core configuration.");
-        rec = await parent.Xrm.WebApi.retrieveRecord(TABLE, configId, select);
+        rec = await readDataverse("retrieveRecord", [TABLE, configId, select]);
       }
+      if (!isCurrent()) return;
       const linkedAgents = parseAgentMenuTab(rec.sidebar_agentmenutab)
         ? await getLinkedAgentSummary(configId)
         : null;
-      renderRuntime(rec, configId, linkedAgents);
+      if (isCurrent()) renderRuntime(rec, configId, linkedAgents);
     } catch (error) {
-      renderError(error);
+      if (isCurrent()) renderError(error);
     }
   }
 
@@ -932,6 +969,19 @@ NON-NEGOTIABLES (Architecture Contract)
   };
 
   window.addEventListener("load", loadConfigAndRender);
+  window.addEventListener("pagehide", () => {
+    disposed = true;
+    ++renderGeneration;
+    clearInterval(popoutPoll);
+    clearPanels();
+  });
+  window.addEventListener("pageshow", event => {
+    if (event.persisted && disposed) {
+      disposed = false;
+      popoutPoll = setInterval(checkPopoutWindow, 1000);
+      loadConfigAndRender();
+    }
+  });
 </script>
 </head>
 
@@ -941,16 +991,19 @@ NON-NEGOTIABLES (Architecture Contract)
     <div id="instBody" class="inst-body"></div>
   </div>
 
-  <div id="host">
+  <div id="host" role="main" aria-label="Sidebar panels">
     <div id="tabRow" class="tabs"></div>
-    <button id="popoutBtn" class="popout-btn" onclick="popOutPanel()" title="Open in new window">↗</button>
-    <button id="zoomToggle" class="zoom-btn" onclick="toggleZoom()">⤢ Fit</button>
-    <div id="panelContainer" class="panel-container"></div>
+    <div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:4px 8px;flex-shrink:0" role="group" aria-label="Panel actions">
+      <button id="popoutBtn" class="popout-btn" onclick="popOutPanel()" title="Open in new window" aria-label="Open panel in new window">↗</button>
+      <button id="zoomToggle" class="zoom-btn" onclick="toggleZoom()">⤢ Fit</button>
+    </div>
+    <div id="panelContainer" class="panel-container">
     <div id="popoutPlaceholder" class="popout-placeholder">
       <p>Content is open in a separate window.<br/>Use the buttons below to manage it.</p>
       <button class="focus-btn" onclick="focusPopoutWindow()">Bring to Front</button>
       <button class="restore-btn" onclick="restoreEmbeddedContent()">Restore Here</button>
       <p class="restore-note">Restoring returns the retained embedded frame to this panel.</p>
+    </div>
     </div>
   </div>
 </body>

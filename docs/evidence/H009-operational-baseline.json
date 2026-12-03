@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-12-03T12:28:49.2637307Z",
+  "acquisition": "authenticated PAC explicit-target read-only; raw exports/configuration remain private",
+  "environment": {
+    "name": "Contact Center",
+    "id": "3516f962-1f69-e81b-8df1-5b52add15d0d",
+    "url": "https://healthconnectcenter.crm.dynamics.com/",
+    "organizationId": "23c66f04-0260-ef11-a66d-002248255718",
+    "type": "SubscriptionBasedTrial",
+    "role": "protected operational development baseline and H111/H112 consumer"
+  },
+  "standaloneAcceptance": {
+    "name": "Brad - Generic Sidebar",
+    "id": "be1878e4-0b53-e7ab-89df-87688979ac97",
+    "url": "https://generic-sidebar.crm9.dynamics.com/",
+    "organizationId": "85081f6e-a08e-f011-a701-001dd8025207",
+    "type": "Sandbox",
+    "preparation": "suspended; not authoritative development"
+  },
+  "demoProtection": {
+    "throughInclusive": "2026-12-11",
+    "scope": "Generic Sidebar and dependencies affecting Contact Center demonstration only",
+    "exceptions": "explicit owner authorization",
+    "technicalTenantLockCreated": false,
+    "expiryAuthorizesDeployment": false,
+    "h111Acknowledged": true,
+    "h112Acknowledged": false
+  },
+  "solutions": [
+    { "name": "GenericSidebar", "version": "1.0.0.11", "managed": false },
+    { "name": "GenericSidebarAdmin", "version": "1.0.0.1", "managed": false }
+  ],
+  "githubRuntimeCandidate": "5097cb19cf21715d16489160dabf1af2c186bff5",
+  "githubReadinessCheckpoint": "00167e0691c0ca265a2cce902db4857d2da78305",
+  "candidateInstalled": false,
+  "allFourCoreResourcesDifferFromCandidate": true,
+  "h011CoreAndEnterpriseActualReadback": "both correctly rejected content mismatch; no freshness/name bypass",
+  "metadataDateTimezone": "PAC display timezone not established",
+  "hashPolicy": "rawSha256 is exact decoded bytes; normalizedSha256 uses unchanged H011 canonicalTextBytes for text resources",
+  "resources": [
+    {
+      "name": "sidebar_genericsidebarlogo",
+      "type": 11,
+      "id": "98c31835-328f-f011-b4cc-001dd809c7de",
+      "rawSha256": "3b717beae8ceb7543d6337cbdf28f0564f752aa396a535374aeec70a3fa225da",
+      "normalizedSha256": "3b717beae8ceb7543d6337cbdf28f0564f752aa396a535374aeec70a3fa225da",
+      "modifiedDisplay": "12/13/2025 9:44 AM"
+    },
+    {
+      "name": "sidebar_sidebar.js",
+      "type": 3,
+      "id": "d2cac84a-f484-f011-b4cc-001dd8099980",
+      "rawSha256": "4273f67a1ad259815d19929082ff778cb7931ff09f60fb0c6a463adbc4c81ff8",
+      "normalizedSha256": "2a18af110dc89184f260aef475dba07f6a9da2d9e7f605435c37952debd63b76",
+      "modifiedDisplay": "12/2/2026 10:45 AM",
+      "rowVersion": "103868890",
+      "exactH112PublishedHashMatch": true
+    },
+    {
+      "name": "sidebar_sidebar.html",
+      "type": 1,
+      "id": "d3801ffd-f584-f011-b4cc-001dd8099980",
+      "rawSha256": "bb8ca3c71c66a94ba4ecc2c9bc8951fb39047b6c38e8db5ba41d0f83672abf01",
+      "normalizedSha256": "74ef940df30856ec79ab923a4dbd3430730493a9222bda9d0ccad36edd9cd905",
+      "modifiedDisplay": "12/2/2026 10:45 AM",
+      "rowVersion": "103868895",
+      "exactH112PublishedHashMatch": true
+    },
+    {
+      "name": "sidebar_welcome",
+      "type": 1,
+      "id": "e0806af3-908d-f011-b4cc-001dd809c74f",
+      "rawSha256": "5401c1b5069f70af653d0e64fe4298c3ef46e6a6a7ca1b96a5b7c1a4a532f4ad",
+      "normalizedSha256": "7b3c911b6b3481a4960de993286ea4918dc6a10e06fdab59ad1c248a07c4517e",
+      "modifiedDisplay": "8/6/2026 4:13 PM"
+    },
+    {
+      "name": "sidebar_sso_bootstrap.js",
+      "type": 3,
+      "id": "f7bd083d-a891-f111-8076-000d3a189124",
+      "canonicalName": "sidebar_sso_bootstrap",
+      "canonicalNameMatches": false,
+      "rawSha256": "d49f213652ad34458fac38c9ec6c7608be97b1ca85f7b2fb5bb14a61befbf7bc",
+      "normalizedSha256": "8f8428f651aedf699cc5e19cccf4b0e9f9805bd18272b2661eaacfef533cf456",
+      "modifiedDisplay": "8/6/2026 11:05 AM"
+    },
+    {
+      "name": "sidebar_sso_setup.js",
+      "type": 3,
+      "id": "fabd083d-a891-f111-8076-000d3a189124",
+      "canonicalName": "sidebar_sso_setup",
+      "canonicalNameMatches": false,
+      "rawSha256": "a19e5ef5a92080b23d7d190f6fb4e9323b90d05f2808ea5a6fb29b7195d888ce",
+      "normalizedSha256": "7c17fd546f4aa98b8aebfcb61d3b3e12b12f01fd6ee48ab10fc0f02f43ed8aa0",
+      "modifiedDisplay": "8/6/2026 11:05 AM"
+    },
+    {
+      "name": "sidebar_sso_canvas.html",
+      "type": 1,
+      "id": "fdbd083d-a891-f111-8076-000d3a189124",
+      "canonicalName": "sidebar_sso_canvas",
+      "canonicalNameMatches": false,
+      "rawSha256": "38e9f6f22eb4bf96741bbc126ba574cad3b77f2efa9582c24ffbdadba9355392",
+      "normalizedSha256": "f8e817502f3a618ea849dbdf3dc63cad5264097193537a354b3cf3da800c52b1",
+      "modifiedDisplay": "8/6/2026 11:05 AM"
+    },
+    {
+      "name": "sidebar_sso_config_validator.html",
+      "type": 1,
+      "id": "00be083d-a891-f111-8076-000d3a189124",
+      "rawSha256": "fcc1491138cb56f5071663541f397be4c12e618e5baeba303af7568e256c28c4",
+      "normalizedSha256": "6ca27fe3ea8e74babbdf2a2fe16ea0c7ad2c323a2041da15f84242e2344ab9a2",
+      "modifiedDisplay": "8/6/2026 11:05 AM"
+    },
+    {
+      "name": "vz_AgentSidePanelHTML.html",
+      "type": 1,
+      "id": "60a90831-c686-f111-ab10-000d3a189124",
+      "rawSha256": "f4812c8db37b3d317d60d042b74348ce6f58f97ef9be21991fc62e2751b6d6b7",
+      "normalizedSha256": "d47b061a53e1b08d02729a62e94f354a83a9c47c55ee1d66dfa212579b21603a",
+      "modifiedDisplay": "7/23/2026 8:53 PM",
+      "legacyCanvasReferenceRemains": true
+    }
+  ],
+  "administrationResources": [
+    {
+      "name": "sidebar_GenericSidebarAgent",
+      "type": 1,
+      "id": "b734b432-dc93-f011-b4cc-001dd80bcf93",
+      "rawSha256": "f8e250766c69dd11e5d6a34c1b62a306809192fba205543bde4c6eba19d84e41",
+      "modifiedDisplay": "12/13/2025 9:44 AM",
+      "partOfFourResourceCoreRuntimePlan": false
+    }
+  ],
+  "ownedDependencies": [
+    {
+      "name": "ssacc_/ssa/h111/ssa_research_hub.html",
+      "rawSha256": "6e2a31b02be135c326e5ddd5cf24ae793d42f3319dc3674e0e78b4065c470ec8",
+      "modifiedDisplay": "12/2/2026 9:05 PM",
+      "rowVersion": "104293533",
+      "matchesH111CustodyReceipt": true
+    },
+    {
+      "name": "ssacc_/ssa/h111/ssa_research_hub_form_host.js",
+      "rawSha256": "537b324c8b26886802e0033c65634da03c1cb03f64c885ed96b7bab8f36c3820"
+    },
+    {
+      "name": "ssacc_/ssa/h111/ssa_payment_research_contracts.js",
+      "rawSha256": "40bc29f1cae43dda03f428391fffe0c0686d1a46c5dfad85e9025662f1a94095"
+    },
+    {
+      "name": "ssacc_/ssa/h111/ssa_payment_research_runtime.js",
+      "rawSha256": "0decd9c9f92d388e9bb5405b252492a81f6a2813c2e043621682eff3ea836daf"
+    },
+    {
+      "name": "ssacc_/ssa/h111/ssa_payment_research_form_host.js",
+      "rawSha256": "9caea9245e0152ffef94b84ef8fd3e5323e3f428438e2fb15d372fe56acb3bad"
+    },
+    {
+      "name": "ssacc_/ssa/h111/ssa_payment_research_workspace.js",
+      "rawSha256": "24468f2f00cd19ee9e09a163baf62ba59eb09c7e7d4e8c697e90c4663c132d69"
+    },
+    {
+      "name": "ssacc_/ssa/h111/ssa_payment_research_workspace.html",
+      "rawSha256": "3a41745a2017c031030524dc4aab5023ff231d8dc0277c26cade77881b93221b"
+    }
+  ],
+  "h111SourceProvenance": {
+    "repository": "bradlaw76/ContactCenterDirectDeposit",
+    "sourceRevision": "ce119e39ca4453d1ccfe3031570178b5f19efa5b",
+    "builders": [
+      "scripts/h111-build-representative.js",
+      "scripts/h111-build-specialist.js"
+    ],
+    "buildersAndIntegrationSourceUnchangedFromRevision": true,
+    "allSevenExistingGeneratedManifestHashesMatchInstalled": true,
+    "buildReexecuted": false,
+    "sameNamedTemplatesAreNotDeployedBundles": true
+  },
+  "localValidation": {
+    "original196CasesRetained": true,
+    "newCharacterizationCases": 2,
+    "engineering": 28,
+    "coreAndPackage": 46,
+    "ssoRendererAndPicker": 124,
+    "totalPassed": 198,
+    "packagesUnchanged": true,
+    "nativeAcceptance": "NOT RUN"
+  },
+  "interactiveDemoReplay": "NOT RUN; supplied browser at sign-in; no presenter interruption",
+  "nativeBackupListing": "no backups visible to authenticated caller",
+  "newNativeBackupCreated": false,
+  "tenantWrites": false,
+  "finalSourceCustody": {
+    "scope": "preserved historical bytes; not fresh native read or acceptance",
+    "resources": 17,
+    "privateArchiveSha256": "BB8137B90C38462B64D6BCE17D7B428BC7E2E05948CB829F112DCC6F0A0FEB12",
+    "privateCustodyReceiptSha256": "87A38BD50A30B4A246679634A6767A0B1CECED4D679B070BA9052C27EFACD803",
+    "all51OriginalAcquisitionChecksumsReverified": true,
+    "h112ExactDeployedCandidateSubfolderMatchesRawHashes": true,
+    "h112PublicPatchPlusPrivateBaseReconstructsNormalizedDeployedBytes": true,
+    "publicGitHubAloneCompleteOperationalRebuild": false,
+    "nativeBackup": false,
+    "rawSourcePubliclyUploaded": false
+  }
+}

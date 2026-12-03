@@ -2,9 +2,9 @@
 =============================================================================
 COMPONENT:    Generic Sidebar Core Solution Builder
 FILE:         scripts/build-core-solution.ps1
-VERSION:      1.5.0
+VERSION:      1.6.0
 AUTHOR:       Generic.Sidebar Team
-LAST UPDATED: 2026-11-17
+LAST UPDATED: 2026-12-02
 ENVIRONMENT:  PowerShell | Power Platform CLI
 
 OVERVIEW
@@ -15,6 +15,7 @@ uses local Microsoft Power Platform CLI SolutionPackager to produce the H004
 
 CHANGELOG
 -----------------------------------------------------------------------------
+v1.6.0  2026-12-02  Require integrated H112 HTML 2.17.0 and JavaScript 2.8.0
 v1.5.0  2026-11-17  H004 pack reconciled Core candidate without optional add-ins
 v1.4.0  2026-09-05  Require configured-width-aware HTML runtime 2.15.3
 v1.3.0  2026-09-04  Advance Core solution package to 1.0.0.7
@@ -47,11 +48,11 @@ foreach ($path in @($solutionXmlPath, $sourceHtml, $sourceJavaScript, $solutionH
     if (-not (Test-Path -LiteralPath $path)) { throw "Required build input is missing: $path" }
 }
 
-if ((Get-Content -Raw -LiteralPath $sourceHtml) -notmatch 'VERSION:\s+2\.16\.0') {
-    throw "Canonical HTML source must declare version 2.16.0."
+if ((Get-Content -Raw -LiteralPath $sourceHtml) -notmatch 'VERSION:\s+2\.17\.0') {
+    throw "Canonical HTML source must declare version 2.17.0."
 }
-if ((Get-Content -Raw -LiteralPath $sourceJavaScript) -notmatch 'VERSION:\s+2\.7\.0') {
-    throw "Canonical JavaScript source must declare version 2.7.0."
+if ((Get-Content -Raw -LiteralPath $sourceJavaScript) -notmatch 'VERSION:\s+2\.8\.0') {
+    throw "Canonical JavaScript source must declare version 2.8.0."
 }
 
 if (-not $SkipTests) {
