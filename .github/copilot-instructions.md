@@ -73,3 +73,8 @@ user before loading.
   Check authoritative upstream releases and the parent's supported semver range
   before escalating; never replace the approved registry or force another major
   merely to remove an advisory match.
+- Authenticated inventory must bind every read to the verified environment ID;
+  PAC can exit zero while printing `Error:`, and an empty layer query is not
+  layer acceptance. Compare actual content, resource identities and required
+  columns before recommending a resource-only update; whole solution packages
+  can also carry form/app changes and activated data-writing automation.

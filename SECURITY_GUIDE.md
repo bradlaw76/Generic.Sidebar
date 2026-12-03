@@ -1,7 +1,7 @@
 # Generic Sidebar SSO — Security Guide
 
-**Version:** 2.2.0
-**Last Updated:** 2026-12-02
+**Version:** 2.2.1
+**Last Updated:** 2026-12-03
 **Audience:** Security Officers, Platform Administrators, Developers
 
 ---
@@ -277,6 +277,14 @@ Neither lockfile changed: no supported approved distribution was available.
 This is a development-tool dependency in ESLint's optional inspection/reporting
 paths, absent from the Core/optional web-resource packages. Runtime exposure is
 not inferred from a development advisory; neither is the release gate waived.
+
+H009's 2026-12-03 approved-registry recheck still returns E404 for cross-spawn
+7.1.2 and ESLint 10.16.0; latest remains 7.0.6 / 10.15.0. No dependency or
+archive changed. Read-only native inspection proceeded independently and found
+an older Core installation, not deployed copies of these development packages.
+The [native readiness request](docs/H009_NATIVE_READINESS.md) keeps security
+clearance gated on approved patched distribution and a complete post-change
+lock/advisory/test rerun. No bypass or waiver was made.
 
 ### Refresh Token (Entra, Silent SSO)
 

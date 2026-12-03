@@ -1,6 +1,6 @@
 # H-number mirror
 
-Snapshot: 2026-12-02. **Issue 21 remains authoritative.** Re-read it before
+Snapshot: 2026-12-03. **Issue 21 remains authoritative.** Re-read it before
 claiming work; this file is not a live ownership/lease register. Historical
 H001-H010 objectives and numbering are preserved.
 
@@ -14,7 +14,7 @@ H001-H010 objectives and numbering are preserved.
 | H006-GSB | Enterprise SSO | Local evidence in PR25; no live SSO certification |
 | H007-GSB | Linked-agent dependencies | PR24 / PR25 / PR31; H009 required |
 | H008-GSB | Regression/artifact gates | PR23 / PR25; existing tests retained |
-| H009-GSB | Nonproduction acceptance | Blocked, PR26; fresh authorized environment verification required |
+| H009-GSB | Nonproduction acceptance | Authenticated inventory complete in PR33; native acceptance still gated, PR26 owner retained |
 | H010-GSB | Public demonstration/distribution | PR27-30; PR30 integrates candidate fixes, not deployed acceptance |
 | H011-GSB | Framework adoption and engineering recovery | Repository increment in review; full framework/native acceptance incomplete |
 
@@ -43,7 +43,21 @@ H001-H010 objectives and numbering are preserved.
 
 ## Existing H004/H007/H008/H009 continuation - 2026-12-02
 
+### H009 read-only follow-through - 2026-12-03
+
+The owner authorized exact-ID native reads. [Installed evidence and deployment
+request](../H009_NATIVE_READINESS.md) establish four Core mismatches, ten missing
+Core columns, absent optional resources/schema and zero visible parent rows.
+H011 rejects real drift, unlike earlier passing synthetic bytes. The target's
+observed name differs from the requested Sandbox label. No tenant mutation.
+Native recovery/layer/import-ID reconciliation, cross-spawn distribution and
+owner approvals still gate deployment/acceptance. Preserve 5097/196-case source,
+all backups and existing PR dispositions. H112 session acknowledgement remains
+unavailable; earlier downstream narrow checks do not certify consolidated 5097.
+
 ### Consolidated integration update
+
+Historical pre-authorization state; the follow-through above is current.
 
 The same #33 candidate continues verified `66b7fbc`, consumes H011 #32 and
 selectively integrates H112 `8193902` shared navigation. Full preflight now

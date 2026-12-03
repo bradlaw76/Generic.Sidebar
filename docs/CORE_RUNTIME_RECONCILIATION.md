@@ -1,9 +1,21 @@
 # Generic Sidebar Core Runtime Reconciliation
 
-**Status:** Consolidated H004/H007/H008/H009 integration candidate; native acceptance pending
+**Status:** Consolidated candidate; authenticated H009 inventory complete, native acceptance pending
 **Target solution:** `GenericSidebar_1_0_0_12.zip` (unpublished)
 **Canonical HTML runtime:** 2.17.0
 **Canonical JavaScript runtime:** 2.8.0
+
+## H009 authenticated read-only follow-through - 2026-12-03
+
+The owner subsequently authorized bounded reads of the exact sandbox-request
+environment ID. [Actual native inventory, exact deployment delta and the single
+conditional deployment authorization request](H009_NATIVE_READINESS.md) now
+supersede the unexecuted read-only request below. The ID authenticated, but its
+observed label is **Brad - Generic Sidebar**. All four installed Core resources
+differ, ten required Core columns and all optional resources are missing.
+H011 correctly rejected real installed drift; no tenant write or deployment
+occurred. A resource-only update or blind full-solution import is not certified.
+Historical synthetic readback is not installed evidence.
 
 ## Consolidated integration and PR disposition - 2026-12-02
 

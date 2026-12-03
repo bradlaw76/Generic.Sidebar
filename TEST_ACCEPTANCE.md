@@ -1,7 +1,21 @@
 # Generic.Sidebar — Test Acceptance Criteria
 
 **Status:** DRAFT
-**Version:** 1.5.0
+**Version:** 1.5.1
+
+## H009 authenticated inventory - 2026-12-03
+
+Bounded authenticated reads of exact environment
+`be1878e4-0b53-e7ab-89df-87688979ac97` are complete. Actual installed bytes
+failed the unchanged H011 verifier in both modes: four Core mismatches, six
+optional resources absent. Ten required Core columns are also missing.
+[Native inventory and the conditional deployment request](docs/H009_NATIVE_READINESS.md)
+record the friendly-name discrepancy, resource-ID reconciliation and missing
+verified native recovery point. Source 5097 retains 196 passing cases and
+exact-head hosted evidence; no runtime/package/dependency changes were made.
+**Installed interaction, intended-user permissions and authenticated SSO
+acceptance remain NOT RUN.** The read-only request below is historical; no
+deployment, schema change, record write, merge or release was authorized.
 
 ## Consolidated H112 integration evidence - 2026-12-02
 

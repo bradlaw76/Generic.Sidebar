@@ -1,6 +1,31 @@
 # Generic.Sidebar ChatGPT Handoff
 
+## H009 authenticated native follow-through - 2026-12-03
+
+- Runtime/package checkpoint remains `5097cb19cf21715d16489160dabf1af2c186bff5`;
+  hosted H011 `46983835238`, Core `46983835160`, SSO `46983835182`; 196 cases.
+- Authorized exact-ID reads succeeded. The actual friendly name is **Brad -
+  Generic Sidebar**, not the requested Sandbox label. Installed unmanaged
+  solutions are 1.0.0.0 / 1.0.0.3, four Core resources all differ, and ten
+  required multi-panel columns are missing. Both H011 modes correctly reject
+  actual installed drift. Optional resources/agent table/feature columns are
+  absent; visible parent configuration count is zero.
+- [Exact inventory, hashes, deployment delta and the single authorization
+  request](H009_NATIVE_READINESS.md) replace the historical read-only request.
+  Raw content/auth output stays private. No tenant write/deployment occurred.
+- A resource-only update is unsafe without required Core schema. Installed
+  HTML/JS IDs differ from candidate metadata; full import mapping/layers and
+  native recovery are not certified. Existing-backup API returned no backups.
+  Core remains independently stageable from enterprise SSO, conditionally.
+- Cross-spawn approved distribution remains E404; no lock change or waiver.
+  H112 session contact errored again; downstream PR78 remains at `3d2c3c8`,
+  H111 PR81 at `2ed6dc1`. Earlier narrow downstream checks do not certify 5097.
+- No installed interactive or authenticated SSO acceptance, SSA change, merge
+  or release. H009 remains open for recovery/security/owner-gated native work.
+
 ## Consolidated H004/H007/H008/H009 integration - 2026-12-02
+
+Historical integration checkpoint; later authorized reads are described above.
 
 - **One candidate:** existing branch/draft #33, stacked on H011 #32; starts
   from verified `66b7fbce5051ebab155ccbe49f472c0726582548`. No new allocation,
