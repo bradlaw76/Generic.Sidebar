@@ -2,7 +2,7 @@
 =============================================================================
 COMPONENT:    Core Package Verifier Regression Tests
 FILE:         tests/core/package-verifier.test.js
-VERSION:      1.3.0
+VERSION:      1.3.1
 AUTHOR:       Generic.Sidebar Team
 LAST UPDATED: 2026-12-03
 ENVIRONMENT:  Node.js | Vitest | PowerShell | ZIP
@@ -13,6 +13,7 @@ Verifies normalized text comparison and exact binary package comparison.
 
 CHANGELOG
 -----------------------------------------------------------------------------
+v1.3.1  2026-12-03  Accept PowerShell diagnostic line wrapping on Ubuntu
 v1.3.0  2026-12-03  H009 distinguish package parity from strict Core-only composition
 v1.2.0  2026-11-17  H008 verify Core v12 and complete separate enterprise delivery
 v1.1.0  2026-09-05  Added exact binary equivalence and corruption coverage
@@ -122,14 +123,16 @@ describe("Core package verifier", () => {
       });
       const result = verifyPackage(path, "-RequireCoreOnly");
       expect(result.status).not.toBe(0);
-      expect(`${result.stdout}\n${result.stderr}`).toContain(`customizations section ${section}`);
+      expect(`${result.stdout}\n${result.stderr}`).toContain("customizations section");
+      expect(`${result.stdout}\n${result.stderr}`).toContain(section);
     }
     const unrelatedFile = makeFixture("extra-flow-file.zip", (archive) =>
       archive.addFile("Workflows/unlisted-flow.json", Buffer.from("{}"))
     );
     const result = verifyPackage(unrelatedFile, "-RequireCoreOnly");
     expect(result.status).not.toBe(0);
-    expect(`${result.stdout}\n${result.stderr}`).toContain("archive entry Workflows/unlisted-flow.json");
+    expect(`${result.stdout}\n${result.stderr}`).toContain("archive entry");
+    expect(`${result.stdout}\n${result.stderr}`).toContain("Workflows/unlisted-flow.json");
   }, 30_000);
 
   it("H007 builds the complete optional delivery inventory without adding it to Core", () => {
