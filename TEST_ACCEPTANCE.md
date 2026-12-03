@@ -1,7 +1,33 @@
 # Generic.Sidebar — Test Acceptance Criteria
 
 **Status:** DRAFT
-**Version:** 1.5.1
+**Version:** 1.6.0
+
+## H009 protected operational baseline - 2026-12-03
+
+[Contact Center baseline, exact comparison and demo checklist](docs/H009_OPERATIONAL_BASELINE.md)
+supersede CRM9 as the development reference. Current authenticated read-only
+inventory passed identity/hash/schema checks, not interactive acceptance.
+The installed Core matches H112's prior deployment and H111 Hub matches owner
+custody. PR33 is a separate candidate, not an automatic upgrade.
+
+All 196 existing regression cases are retained. Two added characterization
+cases exercise the real public renderer with H111 `webresource:` content beside
+the linked picker and static/no-auth/contextual retained frames through
+tab/popout recovery. Local mocks are not installed agent or SSO acceptance.
+Existing slot titles remain configured values, not synthesized picker labels.
+
+Full adopted H011 preflight passes **198 cases** (28 engineering, 46 Core/package,
+124 SSO/renderer/picker), lint/schema/skill pins and source/package parity.
+All 17 public operational fingerprints were independently checked against the
+actual private capture; both delivery archive hashes are unchanged.
+
+Current Sidebar opening/panels/static/no-auth/Payment Research/Case-Contact
+navigation/tab/popout/menu/link/record-switching scenarios remain **not tested
+now or owner-dependent**: supplied browser is at sign-in and no active presenter
+was interrupted. Historical native passes are separately dated in the checklist.
+Scoped freeze through Dec 11 inclusive; no native change/new backup/deployment
+or replay authorization. CRM9 requests below are historical and suspended.
 
 ## H009 authenticated inventory - 2026-12-03
 

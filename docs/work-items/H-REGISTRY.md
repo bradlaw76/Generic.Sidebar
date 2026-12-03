@@ -14,7 +14,7 @@ H001-H010 objectives and numbering are preserved.
 | H006-GSB | Enterprise SSO | Local evidence in PR25; no live SSO certification |
 | H007-GSB | Linked-agent dependencies | PR24 / PR25 / PR31; H009 required |
 | H008-GSB | Regression/artifact gates | PR23 / PR25; existing tests retained |
-| H009-GSB | Nonproduction acceptance | Authenticated inventory complete in PR33; native acceptance still gated, PR26 owner retained |
+| H009-GSB | Nonproduction acceptance | Contact Center operational baseline protected through Dec11; CRM9 preparation suspended; PR33 source separate, PR26 native owner retained |
 | H010-GSB | Public demonstration/distribution | PR27-30; PR30 integrates candidate fixes, not deployed acceptance |
 | H011-GSB | Framework adoption and engineering recovery | Repository increment in review; full framework/native acceptance incomplete |
 
@@ -43,7 +43,27 @@ H001-H010 objectives and numbering are preserved.
 
 ## Existing H004/H007/H008/H009 continuation - 2026-12-02
 
-### H009 read-only follow-through - 2026-12-03
+### H009 authoritative environment correction and demo protection - 2026-12-03
+
+[Current operational baseline and evidence](../H009_OPERATIONAL_BASELINE.md)
+identify Contact Center `3516f962-1f69-e81b-8df1-5b52add15d0d`,
+`https://healthconnectcenter.crm.dynamics.com/`, SubscriptionBasedTrial.
+Installed 1.0.0.11 plus H112 Core/H111 Hub, not PR33, is the working reference.
+CRM9 `be1878e4-0b53-e7ab-89df-87688979ac97` is the older standalone Sandbox;
+its deployment construction/backups are suspended. No new H-number.
+
+Freeze only Contact Center Sidebar/demo-affecting dependencies through Dec11
+inclusive, no automatic deployment permission afterward. H111 expressly
+acknowledged, custody receipt7378474300; H112 notice7378314835 delivered,
+direct contact errored/no acknowledgement. Preserve Payment Research and all
+owner branches/worktrees. No new tenant backup/write/export/presenter action.
+Two fixture characterization cases extend retained 196; hashes/provenance,
+missing-source inventory, current not-tested demo checklist and separate
+recovery authorization request are documented. H009 remains gated for native
+candidate acceptance, not globally Done. Upstream Automation issue33 remains
+with its existing owner, no competing scheduler.
+
+### Historical CRM9 read-only follow-through - 2026-12-03
 
 The owner authorized exact-ID native reads. [Installed evidence and deployment
 request](../H009_NATIVE_READINESS.md) establish four Core mismatches, ten missing

@@ -1,5 +1,39 @@
 # Generic.Sidebar ChatGPT Handoff
 
+## Current H009 owner correction / December 11 demo protection
+
+- **Read first:** [protected operational baseline](H009_OPERATIONAL_BASELINE.md)
+  and [exact sanitized inventory](evidence/H009-operational-baseline.json).
+  Contact Center `3516f962-1f69-e81b-8df1-5b52add15d0d` /
+  `https://healthconnectcenter.crm.dynamics.com/` is the authoritative installed
+  development/operational baseline, SubscriptionBasedTrial. CRM9 is the older
+  standalone Sandbox; its deployment preparation/backups are suspended.
+- Freeze Sidebar and demo-affecting dependencies through Dec 11 inclusive,
+  unless explicit owner exception. No tenant write, new backup/export, publish,
+  schema/config/auth/app change, presenter takeover, merge or release.
+  Freeze expiry does not authorize any future mutation.
+- Contact Center GenericSidebar 1.0.0.11 / GenericSidebarAdmin 1.0.0.1, complete
+  multi-panel schema, linked agents, suffixed SSO and H111 Hub exist. Raw Core
+  hashes match H112's Dec 2 receipt; Hub hash matches H111 custody. PR33/5097
+  differs and is not presumed superior. Both H011 modes correctly reject
+  actual installed/candidate drift.
+- Original 196 tests retained; two fixture characterization cases cover H111
+  `webresource:` beside picker and static/no-auth/contextual tab/popout retention.
+  No product resource/package/dependency changed; never call mocks native SSO.
+- Demo interaction remains owner-dependent; current supplied browser is at
+  sign-in. Historical H112 native passes are not fresh demo replay. No new
+  Payment Research investigation, communication save/send or workflow trigger.
+- H111 acknowledged freeze and published custody receipt7378474300; PR81
+  docs-only head6466b7a, published sourcece119e3, execution checkpoint470c52e.
+  H112 PR78 head3d2c3c8 has durable notice; direct contact errored, no ack.
+- No backups visible in Contact Center listing; private exact before-images
+  and owner recovery snapshots are not full native recovery. Separate precise
+  backup-support/one-backup authorization request is in the baseline report;
+  not executed. Cross-spawn approved-feed recheck remains E404, no waiver.
+
+The CRM9 readiness and earlier source history below remain evidence, not
+current deployment permission or current Contact Center findings.
+
 ## H009 authenticated native follow-through - 2026-12-03
 
 - Runtime/package checkpoint remains `5097cb19cf21715d16489160dabf1af2c186bff5`;

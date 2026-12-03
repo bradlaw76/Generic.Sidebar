@@ -1,5 +1,16 @@
 # H009 authenticated native readiness and deployment decision
 
+> **Superseded target-role decision - December 3 owner correction:** this is
+> historical **CRM9 standalone acceptance** evidence, not the authoritative
+> development baseline or current deployment authority. CRM9 preparation,
+> backups and environment-specific upgrade construction are suspended.
+> [Contact Center operational baseline and scoped demo protection](H009_OPERATIONAL_BASELINE.md)
+> govern current work through December 11 inclusive. Its installed solution is
+> 1.0.0.11 with multi-panel schema and optional suffixed resources, unlike CRM9.
+> Subsequent administrative reads confirmed CRM9 **Sandbox**, Contact Center
+> **SubscriptionBasedTrial**. Preserve all assessment/rollback evidence below;
+> its conditional deployment request is **not active authorization**.
+
 Observed 2026-12-03. Existing draft [PR #33](https://github.com/bradlaw76/Generic.Sidebar/pull/33);
 runtime baseline `5097cb19cf21715d16489160dabf1af2c186bff5`.
 **Read-only inventory completed; deployment NOT authorized or performed.

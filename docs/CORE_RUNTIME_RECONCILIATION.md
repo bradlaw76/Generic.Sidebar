@@ -1,9 +1,29 @@
 # Generic Sidebar Core Runtime Reconciliation
 
-**Status:** Consolidated candidate; authenticated H009 inventory complete, native acceptance pending
+**Status:** Separate source candidate; Contact Center operational baseline protected, native candidate acceptance pending
 **Target solution:** `GenericSidebar_1_0_0_12.zip` (unpublished)
 **Canonical HTML runtime:** 2.17.0
 **Canonical JavaScript runtime:** 2.8.0
+
+## Owner-corrected operational baseline and demo protection - 2026-12-03
+
+[Authoritative role map, installed/source comparison, hashes, demo checklist,
+recovery custody and post-demo plan](H009_OPERATIONAL_BASELINE.md) supersede
+the CRM9 deployment target assumption below. Exact Contact Center
+`3516f962-1f69-e81b-8df1-5b52add15d0d` / `https://healthconnectcenter.crm.dynamics.com/`
+is the working operational baseline (SubscriptionBasedTrial, solution 1.0.0.11).
+Its Core exactly matches the H112 published hashes; the H111 Hub matches its
+owner's later Dec 2 publication. CRM9 is an older standalone Sandbox, not
+authoritative development. No installed overwrite or candidate superiority
+claim is justified by tests/header/commit count.
+
+Freeze only Contact Center Sidebar/demo-affecting dependencies through Dec 11
+inclusive; no tenant lock or unrelated-development freeze. H111 acknowledged;
+H112 durable notice delivered, direct acknowledgement unavailable. No native
+write/new backup/export/presenter replay. The 196 existing regressions are
+retained and two H111/static/no-auth tab/popout characterization cases added;
+source resources/packages remain at 5097. All earlier target-specific requests
+below are historical and require renewed owner approval.
 
 ## H009 authenticated read-only follow-through - 2026-12-03
 

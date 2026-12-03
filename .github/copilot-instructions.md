@@ -61,6 +61,22 @@ user before loading.
 
 ## Learnings
 
+- Resolve operational development, standalone acceptance and downstream
+  consumer roles separately from verified environment ID/URL/org and deployment
+  receipts; a previously authorized target is not automatically authoritative.
+  Contact Center `3516f962-1f69-e81b-8df1-5b52add15d0d`
+  (`https://healthconnectcenter.crm.dynamics.com/`) is the protected Sidebar
+  operational baseline; CRM9 `be1878e4-0b53-e7ab-89df-87688979ac97` is older
+  standalone acceptance. See `docs/H009_OPERATIONAL_BASELINE.md` before action.
+  The scoped owner demo freeze through Dec11 inclusive prohibits affecting
+  Sidebar/dependencies/presenters, not unrelated development; expiration is
+  not deployment permission. No CRM9 preparation/new backups under this freeze.
+- Compare exact decoded bytes to raw deployment hashes and H011-normalized
+  text to normalized source hashes. A newline-only difference is not drift;
+  an installed suffix alias is not canonical identity, a matching receipt is
+  not complete source provenance, and local orphan Git commits are not proof
+  that all installed improvements are published.
+
 - Shared side panes must use supported `alwaysRender`, `hidden` and `select()`
   APIs, not `bringToFront()`/`setVisible()` shims. Same-config tracking cannot
   recover an already-unmounted resource: invalidate tracking once when upgrading
