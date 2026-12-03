@@ -12,6 +12,16 @@ solution export/import, publication, authentication change or presenter
 interaction was performed in this reconciliation. CRM9 deployment preparation
 and environment-specific upgrade construction remain suspended.
 
+**Final pre-demo follow-through:** [source custody, concise recovery request
+and presenter card](H009_PREDEMO_REHEARSAL.md) correct the H112 source-path
+ambiguity below: the deployment's **`candidate/` subfolder exactly matches
+installed bytes**, and its public patch plus private before-images reconstruct
+them. Adjacent handoff files are not the deployed candidate. The same follow-up
+confirms Microsoft's current trial backup restriction: neither system nor
+manual backups are supported for SubscriptionBasedTrial. The conditional
+native-backup request in this historical baseline is superseded, not executed.
+H112 acknowledgement and live presenter availability remain owner-dependent.
+
 ## 1. Authoritative environment roles
 
 | Role | Verified identity | Current type | Decision |
@@ -107,11 +117,12 @@ the verifier's conservative offline provenance certifies native acceptance.
 1. **Exact installed Core combination is not reconciled into the canonical
    product files.** H112's public
    [deployment/patch receipt](https://github.com/bradlaw76/ContactCenterDirectDeposit/pull/78#issuecomment-7351294846)
-   records the matching full output hashes. Its patch and native observations
-   survive, but the complete installed source base is not established by that
-   receipt. The retained local H112 candidate files are not byte-identical,
-   even after newline normalization. Preserve actual private before-images;
-   never label that local candidate the deployed artifact.
+   records the matching full output hashes. Final follow-through resolved the
+   exact source: deployment uses the `candidate/` subfolder; those files match
+   installed raw bytes. The adjacent handoff files differ. The public legacy
+   patch applied to private published before-images reconstructs both deployed
+   resources after newline normalization. Private base plus public patch is
+   complete local provenance, not proof the entire base is on GitHub.
 2. **Installed welcome, picker, canvas and validator source matches local
    historical Git checkpoints**, respectively `44e042a` / `1db38ce`; those
    commits were not retrievable from GitHub by SHA during reconciliation.
@@ -202,16 +213,14 @@ communication creation or authenticated SSO acceptance from local mocks.
   complete-history bundles remain private. CRM9 historical exports/expired
   native backup evidence are retained but are **not Contact Center rollback**.
 
-**Separate request, NOT executed:** authorize a platform administrator to
-confirm backup/recovery support and permissions for the exact Contact Center
-trial ID/URL/org above, and, only if supported without environment-type change,
-create **one** labeled native backup in a presenter-approved window; read back
-completion, expiry, identity and available recovery permissions. Preserve the
-receipt privately. If unsupported, return the precise restriction and request
-approval for a supported alternative; no silent export/backup substitution.
-No restore/test restore, environment conversion, tenant configuration,
-deployment, schema/business-data/auth change or presenter interruption is
-included. Supported solution exports would require separate explicit approval.
+**Superseded request, never executed:** the earlier conditional native-backup
+request is not actionable for this trial type. Microsoft's current support
+table excludes both system/manual backup for subscription-based trials.
+The [final minimum recovery authorization request](H009_PREDEMO_REHEARSAL.md#minimum-recovery-protection--concise-authorization-request)
+instead proposes owner-approved supported solution exports and a second private
+custody location, with read-only administrator confirmation of trial access,
+expiry and recovery-role limitations. No export, native backup, conversion or
+restore is authorized by that request or by the freeze's expiration.
 
 ## 6. Independent engineering, remaining gates and post-demo sequence
 

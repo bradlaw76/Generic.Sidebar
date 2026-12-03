@@ -2,18 +2,19 @@
 =============================================================================
 COMPONENT:    Generic Sidebar Core Package Verifier
 FILE:         scripts/verify-core-package.ps1
-VERSION:      1.5.0
+VERSION:      1.6.0
 AUTHOR:       Generic.Sidebar Team
-LAST UPDATED: 2026-11-17
+LAST UPDATED: 2026-12-03
 ENVIRONMENT:  PowerShell | ZIP
 
 OVERVIEW
 -----------------------------------------------------------------------------
-Extracts the generated package to a temporary directory, validates Core-only
-inventory and solution metadata, and verifies every metadata-mapped resource.
+Extracts the generated package, verifies mapped resource parity and optionally
+requires strict Core-only composition. Neither mode authorizes deployment.
 
 CHANGELOG
 -----------------------------------------------------------------------------
+v1.6.0  2026-12-03  H009 add opt-in strict composition gate, not deployment approval
 v1.5.0  2026-11-17  H004 verify candidate 1.0.0.12 without optional dependencies
 v1.4.0  2026-09-05  Verify every mapped text and binary web resource
 v1.3.0  2026-09-05  Normalize text line endings while preserving exact binary checks
@@ -23,7 +24,10 @@ v1.0.0  2026-08-28  Added Core package identity and inventory verification
 =============================================================================
 #>
 [CmdletBinding()]
-param([string]$PackagePath = "GenericSidebar_1_0_0_12.zip")
+param(
+    [string]$PackagePath = "GenericSidebar_1_0_0_12.zip",
+    [switch]$RequireCoreOnly
+)
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
@@ -156,6 +160,47 @@ try {
     if ($manifest.Version -ne "1.0.0.12") { throw "Unexpected solution version: $($manifest.Version)" }
     if ($manifest.Managed -ne "0") { throw "Generated package must be unmanaged." }
 
+    if ($RequireCoreOnly) {
+        $allowedResources = @('sidebar_genericsidebarlogo', 'sidebar_sidebar.html', 'sidebar_sidebar.js', 'sidebar_welcome')
+        if (-not @($manifest.RootComponents.RootComponent).Count) {
+            throw 'Core-only composition rejected: missing root components.'
+        }
+        foreach ($component in $manifest.RootComponents.RootComponent) {
+            $isCoreSchema = $component.type -ceq '1' -and $component.schemaName -ceq 'sidebar_genericsidebar'
+            $isCoreResource = $component.type -ceq '61' -and $component.schemaName -cin $allowedResources
+            if (-not ($isCoreSchema -or $isCoreResource)) {
+                throw "Core-only composition rejected: root component $($component.type) $($component.schemaName)."
+            }
+        }
+        foreach ($entry in $archiveEntries) {
+            if ($entry -cnotin @('solution.xml', 'customizations.xml', '[Content_Types].xml') -and
+                -not $entry.StartsWith('WebResources/', [StringComparison]::Ordinal)) {
+                throw "Core-only composition rejected: archive entry $entry."
+            }
+        }
+        [xml]$customizations = Get-Content -Raw -LiteralPath (Join-Path $extractRoot 'customizations.xml')
+        if ($customizations.DocumentElement.Name -cne 'ImportExportXml' -or
+            $customizations.DocumentElement.NamespaceURI) {
+            throw 'Core-only composition rejected: unexpected customizations document.'
+        }
+        foreach ($section in $customizations.DocumentElement.ChildNodes | Where-Object NodeType -eq Element) {
+            if ($section.LocalName -cnotin @('Entities', 'WebResources', 'Languages') -and
+                ($section.HasChildNodes -or $section.Attributes.Count)) {
+                throw "Core-only composition rejected: customizations section $($section.LocalName)."
+            }
+        }
+        foreach ($entity in $customizations.SelectNodes('/ImportExportXml/Entities/Entity')) {
+            if ([string]$entity.Name -cne 'sidebar_GenericSidebar') {
+                throw "Core-only composition rejected: entity $($entity.Name)."
+            }
+            foreach ($section in $entity.ChildNodes | Where-Object NodeType -eq Element) {
+                if ($section.LocalName -cnotin @('Name', 'EntityInfo')) {
+                    throw "Core-only composition rejected: entity section $($section.LocalName)."
+                }
+            }
+        }
+    }
+
     $entries = Get-ChildItem -LiteralPath $extractRoot -Recurse -File | ForEach-Object {
         $_.FullName.Substring($extractRoot.Length + 1).Replace('\', '/')
     } | Sort-Object
@@ -247,6 +292,9 @@ try {
         PackagedHtmlSha256 = $htmlComparison.PackagedHash
         PackagedJavaScriptSha256 = $javaScriptComparison.PackagedHash
         PackageSha256 = $packageHash
+        CoreOnlyComposition = $(if ($RequireCoreOnly) { 'passed-explicit-allowlist' } else { 'not-assessed' })
+        HtmlIsolationAcceptance = 'not-assessed-C06-remains-gated'
+        DeploymentAuthorized = $false
     } | ConvertTo-Json -Depth 4
 }
 finally {

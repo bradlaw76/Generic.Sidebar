@@ -1,6 +1,6 @@
 # Generic Sidebar SSO — Security Guide
 
-**Version:** 2.2.2
+**Version:** 2.2.3
 **Last Updated:** 2026-12-03
 **Audience:** Security Officers, Platform Administrators, Developers
 
@@ -290,6 +290,15 @@ CRM9 deployment preparation; security clearance still requires approved
 patched distribution and a complete post-change lock/advisory/test rerun.
 No bypass or waiver was made. Existing unsandboxed raw-HTML C06 exposure is
 also unresolved; a disruptive pre-demo sandbox/auth rewrite is not authorized.
+
+Final pre-demo approved-feed checks again returned E404 for both patched
+versions; neither lock changed. Existing package verifier now offers explicit
+`-RequireCoreOnly` composition checks and always reports C06 isolation
+unassessed/deployment unauthorized. Actual broad package fails at Incident;
+matching source hashes are not security or deployment acceptance. The
+[final presenter/custody/recovery card](docs/H009_PREDEMO_REHEARSAL.md) records
+the post-demo raw-HTML versus trusted-context isolation decision and Microsoft's
+trial backup exclusion. No native backup attempt, conversion or restore.
 
 ### Refresh Token (Entra, Silent SSO)
 

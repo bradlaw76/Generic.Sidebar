@@ -5,6 +5,23 @@
 **Canonical HTML runtime:** 2.17.0
 **Canonical JavaScript runtime:** 2.8.0
 
+## H009 final pre-demo preparation - 2026-12-03
+
+[Final custody/rehearsal/recovery request](H009_PREDEMO_REHEARSAL.md) preserves
+exact17-resource private source, reconstructs H112 deployment from public patch
+plus private base, and corrects `candidate/` versus adjacent handoff-file
+confusion. Microsoft excludes subscription-based trials from system/manual
+backup: request supported existing solution exports/second custody copy
+separately, never attempt backup/conversion/restore under this freeze.
+
+Full adopted preflight **200 PASS**, all198 preserved. Existing package
+verifier's optional `-RequireCoreOnly` now rejects the actual broad archive's
+Incident root plus collateral XML/files in focused regressions. Default
+source/package parity remains unchanged and is not deployment authorization.
+C06 explicitly remains unassessed/gated. No runtime/package/lock/tenant change.
+H112 session still errors, no explicit freeze acknowledgement; supplied browser
+is at sign-in, no available presenter session or interactive rehearsal claim.
+
 ## Owner-corrected operational baseline and demo protection - 2026-12-03
 
 [Authoritative role map, installed/source comparison, hashes, demo checklist,

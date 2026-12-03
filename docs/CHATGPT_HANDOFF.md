@@ -1,5 +1,32 @@
 # Generic.Sidebar ChatGPT Handoff
 
+## Latest H009 final pre-demo follow-through
+
+[Final presenter/custody/recovery handoff](H009_PREDEMO_REHEARSAL.md) is current.
+200 local preflight PASS, all198 retained; two package CLI gate tests added.
+Strict `-RequireCoreOnly` rejects broad actual archive at Incident, while
+default parity remains compatible; C06 not solved/certified. No runtime,
+package, dependency, tenant, presenter or authentication change.
+
+Exact17-resource archive verified privately, SHA256
+`BB8137B90C38462B64D6BCE17D7B428BC7E2E05948CB829F112DCC6F0A0FEB12`.
+All51 earlier acquisition checksums match. H112 source gap narrowed: actual
+deployment reads `h112-navigation-dec02/candidate/`; those files match installed.
+Public legacy patch plus private published before-images reconstruct deployed
+bytes. Adjacent handoff source is different; public-only operational rebuild
+still incomplete, but combined local source custody is preserved.
+
+Microsoft's backup table excludes both trial types from system/manual backups.
+Do not attempt the old conditional native-backup request: superseded by a
+separate supported-solution-export/second-custody-copy approval request, plus
+read-only administrator expiry/support/role confirmation. No type conversion.
+H112 existing session errored again, no acknowledgement; H111 earlier explicit
+freeze acknowledgement stands but final queue reconfirmation session errored.
+Visible automation providers/GitHub queues empty; H107 worker Disabled and
+monitor ingestion-only/non-dispatch. Not a global no-overwrite guarantee.
+Shared browser is sign-in; owner must manually sign in/MFA and explicitly
+release an idle presenter session before read-only rehearsal.
+
 ## Current H009 owner correction / December 11 demo protection
 
 - **Read first:** [protected operational baseline](H009_OPERATIONAL_BASELINE.md)

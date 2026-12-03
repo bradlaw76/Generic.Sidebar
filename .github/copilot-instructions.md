@@ -61,6 +61,19 @@ user before loading.
 
 ## Learnings
 
+- Deployment scripts may read a `candidate/` subfolder rather than adjacent
+  handoff files: resolve the exact input path before declaring source lost.
+  A public patch plus private saved base can close local provenance without
+  proving public-only reproducibility. Source custody preserves original
+  observation time; later archive verification must not become fresh readback.
+- Microsoft's backup support excludes subscription-based trials from both
+  system and manual backups. An empty listing or Dataverse publish privilege
+  is not recovery permission. Never convert an environment or attempt a
+  backup/export/restore as a silent substitute under a demo freeze.
+- Package parity and Core-only composition are separate gates. Use existing
+  `verify-core-package.ps1 -RequireCoreOnly` for explicit strict composition;
+  passing either mode never certifies C06 browser isolation or grants deployment.
+
 - Resolve operational development, standalone acceptance and downstream
   consumer roles separately from verified environment ID/URL/org and deployment
   receipts; a previously authorized target is not automatically authoritative.

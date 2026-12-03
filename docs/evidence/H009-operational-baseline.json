@@ -191,5 +191,17 @@
   "interactiveDemoReplay": "NOT RUN; supplied browser at sign-in; no presenter interruption",
   "nativeBackupListing": "no backups visible to authenticated caller",
   "newNativeBackupCreated": false,
-  "tenantWrites": false
+  "tenantWrites": false,
+  "finalSourceCustody": {
+    "scope": "preserved historical bytes; not fresh native read or acceptance",
+    "resources": 17,
+    "privateArchiveSha256": "BB8137B90C38462B64D6BCE17D7B428BC7E2E05948CB829F112DCC6F0A0FEB12",
+    "privateCustodyReceiptSha256": "87A38BD50A30B4A246679634A6767A0B1CECED4D679B070BA9052C27EFACD803",
+    "all51OriginalAcquisitionChecksumsReverified": true,
+    "h112ExactDeployedCandidateSubfolderMatchesRawHashes": true,
+    "h112PublicPatchPlusPrivateBaseReconstructsNormalizedDeployedBytes": true,
+    "publicGitHubAloneCompleteOperationalRebuild": false,
+    "nativeBackup": false,
+    "rawSourcePubliclyUploaded": false
+  }
 }

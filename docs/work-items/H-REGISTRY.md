@@ -43,6 +43,21 @@ H001-H010 objectives and numbering are preserved.
 
 ## Existing H004/H007/H008/H009 continuation - 2026-12-02
 
+### Final pre-demo follow-through - 2026-12-03
+
+[Current presenter/custody/recovery card](../H009_PREDEMO_REHEARSAL.md):
+all198 retained,200 local PASS. Exact private source custody17resources and
+51acquisition checksums verified; H112 deployed `candidate/` matches bytes and
+public patch/private base reconstructs source. Microsoft trial backup exclusion
+supersedes conditional native-backup proposal: supported export/secondcopy
+requires separate approval, no conversion/restore. Existing package verifier
+adds explicit strict composition switch and rejects actual Incident collateral;
+C06/dependency gates remain. No runtime/package/lock/tenant change.
+H112 explicit freeze acknowledgement remains owner-blocked (session error);
+H111 prior acknowledgement preserved. Visible automation/queues inspected
+without disabling unrelated work; not a global no-overwrite guarantee.
+Rehearsal unrun: owner sign-in and explicit idle-session availability needed.
+
 ### H009 authoritative environment correction and demo protection - 2026-12-03
 
 [Current operational baseline and evidence](../H009_OPERATIONAL_BASELINE.md)

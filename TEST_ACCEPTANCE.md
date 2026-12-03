@@ -1,7 +1,25 @@
 # Generic.Sidebar — Test Acceptance Criteria
 
 **Status:** DRAFT
-**Version:** 1.6.0
+**Version:** 1.7.0
+
+## H009 final rehearsal preparation - 2026-12-03
+
+[Presenter card and recovery request](docs/H009_PREDEMO_REHEARSAL.md) separate
+fresh source-custody checks from unrun live scenarios. All198 prior tests remain;
+full adopted preflight **200 PASS** (28 engineering +48 Core/package +124
+SSO/renderer/picker). Two new tests exercise the existing package CLI's opt-in
+strict Core-only composition rejection and disguised XML/file collateral.
+Default parity is preserved. Neither composition nor parity certifies C06
+browser isolation, dependencies, native import, restore or deployment authority.
+The unchanged actual package correctly fails strict mode at Incident root.
+Exact installed17-resource archive and all51 original acquisition checksums
+verified; H112 `candidate/` bytes and public-patch/private-base reconstruction
+match installed. No repeated inventory or tenant action.
+Rehearsal **NOT RUN**: shared browser sign-in, no explicitly available presenter.
+H112 explicit freeze acknowledgement still missing after existing session error.
+Trial backup unsupported per Microsoft; separate export/second-copy request
+supersedes earlier conditional native-backup request.
 
 ## H009 protected operational baseline - 2026-12-03
 
