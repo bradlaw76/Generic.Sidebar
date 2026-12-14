@@ -1,5 +1,7 @@
 # Copilot Instructions
 
+Read [AGENTS.md](../AGENTS.md) for the fictional-demonstration authority and UI hygiene rule. This guidance does not alter actual security, deployment permission or separate core/optional component scope.
+
 ## SpeckKit Integration
 
 This project is governed by the SpeckKit registry.
